@@ -9,7 +9,9 @@ import base64
 import copy
 import datetime as dt
 import gzip
+import hashlib
 import html
+import io
 import ipaddress
 import json
 import math
@@ -19,7 +21,9 @@ import random
 import re
 import secrets
 import shutil
+import socket
 import ssl
+import sys
 import threading
 import time
 import traceback
@@ -890,7 +894,1052 @@ WIDGET_ACTIONS = {
     "browser": WIDGET_COMMON_ACTIONS | {"search", "home"},
     "tictactoe": WIDGET_COMMON_ACTIONS,
     "assist": WIDGET_COMMON_ACTIONS,
+    "midi": WIDGET_COMMON_ACTIONS | {"play", "pause", "stop", "compose", "set_preset", "seek"},
+    "tv": WIDGET_COMMON_ACTIONS | {"play", "pause", "next", "prev", "tune"},
+    "radio": WIDGET_COMMON_ACTIONS | {"play", "pause", "next", "prev", "search", "stop"},
+    "ssh": WIDGET_COMMON_ACTIONS | {"connect", "run", "disconnect", "clear"},
 }
+
+
+# --- MIDI / TV widget metadata ------------------------------------------------
+MIDI_STYLES = ("citypop", "lofi", "synthwave", "orchestral", "ballad", "jazz", "chiptune", "ambient", "funk", "rock", "postpunk", "electronic", "chinese")
+MIDI_PRESETS = (
+    "jv_fantasia", "jv_strings", "jv_piano", "jv_epiano", "jv_choir", "d50_bell",
+    "juno_pad", "juno_poly", "tb303", "tr808", "jd_lead", "sc_bass", "sc_organ",
+    "sc_pluck", "sc_brass", "sc_flute",
+    "jc120_chorus", "jc120_muted", "od_guitar", "jupiter_pad", "jupiter_brass",
+    "sh101_bass", "sh101_lead", "juno_bass", "cr78", "tr606", "tr707",
+)
+MIDI_ROOTS = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+MIDI_MODES = ("major", "minor", "dorian", "lydian", "mixolydian", "phrygian")
+MIDI_STYLE_KEYWORDS = (
+    (("citypop", "city pop", "城市流行", "都市流行"), "citypop"),
+    (("synthwave", "synth wave", "合成器浪潮", "赛博朋克", "cyberpunk", "复古未来"), "synthwave"),
+    (("postpunk", "post-punk", "post punk", "后朋克", "后朋", "朋克", "哥特", "gothic", "暗潮", "darkwave", "new wave", "新浪潮", "joy division", "the cure"), "postpunk"),
+    (("lo-fi", "lofi", "低保真", "爵士嘻哈", "chillhop"), "lofi"),
+    (("orchestral", "管弦", "交响", "史诗", "电影配乐"), "orchestral"),
+    (("ballad", "抒情", "慢歌", "情歌"), "ballad"),
+    (("jazz", "爵士"), "jazz"),
+    (("chiptune", "8bit", "8-bit", "像素", "芯片音乐"), "chiptune"),
+    (("ambient", "氛围", "环境音乐", "new age"), "ambient"),
+    (("funk", "放克"), "funk"),
+    (("rock", "摇滚"), "rock"),
+    (("electronic", "edm", "电子舞曲", "电音", "techno", "house"), "electronic"),
+    (("chinese", "国风", "古风", "中国风", "民乐"), "chinese"),
+)
+MIDI_PRESET_KEYWORDS = (
+    ("jv_fantasia", ("jv-1080", "jv1080", "fantasia", "幻想", "roland pad")),
+    ("juno_bass", ("juno bass", "juno 贝斯", "juno贝斯", "朱诺贝斯")),
+    ("juno_pad", ("juno-106", "juno106", "juno", "朱诺")),
+    ("sh101_bass", ("sh-101 bass", "sh101 bass", "sh-101 贝斯", "sh101 贝斯", "合成贝斯")),
+    ("sh101_lead", ("sh-101 lead", "sh101 lead", "sh-101 主音", "sh101 主音", "sh-101", "sh101")),
+    ("jc120_chorus", ("jc-120", "jc120", "合唱清音", "清音吉他", "合唱吉他", "jangle", "chorus guitar")),
+    ("jc120_muted", ("闷音", "muted guitar", "闷音吉他")),
+    ("od_guitar", ("过载", "od guitar", "失真吉他", "distortion")),
+    ("jupiter_brass", ("jupiter brass", "jupiter-8 brass", "合成铜管")),
+    ("jupiter_pad", ("jupiter", "jupiter-8", "朱庇特")),
+    ("d50_bell", ("d-50", "d50", "钟琴")),
+    ("cr78", ("cr-78", "cr78")),
+    ("tr606", ("tr-606", "tr606")),
+    ("tr707", ("tr-707", "tr707")),
+    ("tr808", ("tr-808", "tr808", "808", "鼓组")),
+    ("tb303", ("tb-303", "tb303", "303", "酸性")),
+    ("jv_piano", ("钢琴", "piano")),
+    ("jv_epiano", ("电钢琴", "epiano", "electric piano")),
+    ("jv_strings", ("弦乐", "strings")),
+    ("jv_choir", ("合唱", "choir")),
+    ("sc_bass", ("贝斯", "bass")),
+    ("sc_flute", ("长笛", "flute")),
+    ("sc_brass", ("铜管", "brass")),
+    ("sc_organ", ("风琴", "organ")),
+    ("sc_pluck", ("拨弦", "pluck")),
+    ("jd_lead", ("主音", "lead")),
+    ("juno_poly", ("复音", "poly")),
+)
+TV_CATALOG_PATH = STATIC_DIR / "assets" / "tv" / "channels.json"
+_TV_CATALOG_CACHE: dict = {"mtime": None, "channels": []}
+
+
+def tv_catalog() -> list[dict]:
+    """Load the curated public TV channel directory (cached by mtime)."""
+    try:
+        mtime = TV_CATALOG_PATH.stat().st_mtime
+    except Exception:
+        return []
+    if _TV_CATALOG_CACHE.get("mtime") != mtime:
+        try:
+            data = json.loads(TV_CATALOG_PATH.read_text(encoding="utf-8"))
+            raw = data.get("channels") if isinstance(data, dict) else data
+            channels = []
+            for item in raw if isinstance(raw, list) else []:
+                if not isinstance(item, dict):
+                    continue
+                urls = [str(u).strip() for u in (item.get("urls") or []) if str(u).strip().startswith(("http://", "https://"))]
+                if not urls:
+                    continue
+                channels.append({**item, "urls": urls})
+            _TV_CATALOG_CACHE["mtime"] = mtime
+            _TV_CATALOG_CACHE["channels"] = channels
+        except Exception:
+            return _TV_CATALOG_CACHE.get("channels") or []
+    return _TV_CATALOG_CACHE.get("channels") or []
+
+
+def tv_find_channel(text: str, channels: list[dict] | None = None) -> dict | None:
+    """Match a channel by name/alias, falling back to a country name."""
+    channels = channels if channels is not None else tv_catalog()
+    low = str(text or "").lower()
+    if not low:
+        return None
+    best: dict | None = None
+    best_score = 0
+
+    def name_hit(alias: str) -> bool:
+        alias = str(alias or "").strip().lower()
+        if len(alias) < 2:
+            return False
+        if re.search(r"[a-z0-9]", alias):
+            return re.search(r"(?<![a-z0-9])" + re.escape(alias) + r"(?![a-z0-9])", low) is not None
+        return alias in low
+
+    for channel in channels:
+        names = [str(channel.get("name") or "")] + [str(a) for a in (channel.get("aliases") or [])]
+        for alias in names:
+            if alias and name_hit(alias) and len(alias) > best_score:
+                best, best_score = channel, len(alias)
+        country = str(channel.get("country_name") or "")
+        if country and country in low and len(country) + 1 > best_score:
+            best, best_score = channel, len(country) + 1
+    return best
+
+
+def midi_spec_from_text(text: str) -> dict | None:
+    """Parse an explicit Chinese/English composition request into MIDI params."""
+    raw = str(text or "")
+    low = raw.lower()
+    if re.search(r"(停止|暂停|关闭|关掉|静音)", raw):
+        return None
+    # Radio / broadcast turns belong to the radio widget, not MIDI composition.
+    if any(word in raw for word in ("电台", "广播", "收音机")) and "midi" not in low and "编曲" not in raw and "作曲" not in raw:
+        return None
+    style = ""
+    for words, key in MIDI_STYLE_KEYWORDS:
+        if any(word in low for word in words):
+            style = key
+            break
+    midi_ctx = "midi" in low or "编曲" in raw or "音乐制作" in raw or "作曲" in raw or "谱曲" in raw
+    music_words = any(word in low for word in ("音乐", "曲子", "旋律", "伴奏", "配乐", "歌曲", "电音", "舞曲", "bgm", "歌"))
+    roland = "罗兰" in raw or "roland" in low
+    preset_hits: list[str] = []
+    for preset, words in MIDI_PRESET_KEYWORDS:
+        if any(word in low for word in words) and preset not in preset_hits:
+            preset_hits.append(preset)
+    verb = re.search(r"(编曲|编一段|编段|编个|编一首|编首|编一下|编点|写一段|写段|写一首|写个|写首|写点|生成|来一段|来段|来一首|来首|来一个|来点|放一首|放一段|整点|整一段|整一首|搞点|搞一段|做点|做一段|做首|做一首|remix|重编|配器|作曲|谱曲)", raw)
+    if not verb:
+        return None
+    if not (midi_ctx or music_words or style or roland or preset_hits):
+        return None
+    spec: dict = {"style": style or "citypop"}
+    tempo_match = re.search(r"(?:速度|tempo|bpm)\s*[:：]?\s*(\d{2,3})", raw, re.I) or re.search(r"(\d{2,3})\s*(?:bpm|拍子?|速度)", raw, re.I)
+    if tempo_match:
+        spec["tempo"] = int(tempo_match.group(1))
+    bars_match = re.search(r"([0-9]{1,2}|[零一二两三四五六七八九十]{1,3})\s*(?:小节|bars?|bar)", raw, re.I)
+    if bars_match:
+        bars = chinese_number(bars_match.group(1))
+        if bars:
+            spec["bars"] = bars
+    key_match = re.search(r"((?:升|降)?[A-Ga-g][#♯b♭]?)\s*(大调|小调|major|minor|调)", raw, re.I) or re.search(r"(?:key|调性)\s*[:：]?\s*([A-Ga-g][#♯b♭]?)(?:\s*(大调|小调|major|minor))?", raw, re.I)
+    if key_match:
+        root_raw = key_match.group(1)
+        mode_raw = (key_match.group(2) or "").lower()
+        root = urllib.parse.unquote(root_raw)
+        root = root.replace("♯", "#").replace("♭", "b")
+        root = root.replace("升", "#").replace("降", "b")
+        if root and root[0].lower() in "abcdefg":
+            root = root[0].upper() + root[1:]
+            flats = {"Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#", "Cb": "B", "Fb": "E"}
+            root = flats.get(root, root)
+            if root in MIDI_ROOTS:
+                spec["key"] = root
+                if mode_raw in ("小调", "minor"):
+                    spec["mode"] = "minor"
+                elif mode_raw in ("大调", "major", "调"):
+                    spec["mode"] = "major"
+    if preset_hits:
+        spec["instruments"] = preset_hits[:8]
+    elif roland:
+        roland_palettes = {
+            "postpunk": ["jupiter_pad", "jc120_chorus", "od_guitar", "juno_bass", "tr606"],
+            "rock": ["jupiter_pad", "jc120_muted", "od_guitar", "sh101_bass", "tr606"],
+            "synthwave": ["jupiter_pad", "juno_poly", "sh101_lead", "juno_bass", "tr707"],
+            "electronic": ["jupiter_pad", "juno_poly", "sh101_lead", "sh101_bass", "tr707"],
+            "ballad": ["jv_strings", "jv_piano", "sc_flute", "sc_bass", "tr808"],
+            "orchestral": ["jv_strings", "jv_piano", "sc_flute", "sc_bass", "tr808"],
+            "chinese": ["jv_strings", "sc_pluck", "sc_flute", "sc_bass", "tr808"],
+        }
+        spec["instruments"] = list(roland_palettes.get(spec["style"], ["jv_fantasia", "jv_epiano", "jd_lead", "sc_bass", "tr808"]))
+    return spec
+
+
+def normalize_midi_compose(item: dict) -> dict | None:
+    clean: dict = {"widget": "midi", "action": "compose"}
+    style = str(item.get("style") or "").strip().lower()
+    if style in MIDI_STYLES:
+        clean["style"] = style
+    try:
+        if item.get("tempo") is not None:
+            clean["tempo"] = max(40, min(220, int(item.get("tempo"))))
+    except Exception:
+        pass
+    key = str(item.get("key") or "").strip().replace("♯", "#").replace("♭", "b")
+    if len(key) >= 1:
+        key = key[0].upper() + key[1:]
+        flats = {"Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#"}
+        key = flats.get(key, key)
+    if key in MIDI_ROOTS:
+        clean["key"] = key
+    mode = str(item.get("mode") or "").strip().lower()
+    if mode in MIDI_MODES:
+        clean["mode"] = mode
+    try:
+        if item.get("bars") is not None:
+            clean["bars"] = max(1, min(32, int(item.get("bars"))))
+    except Exception:
+        pass
+    presets_raw = item.get("instruments") or item.get("presets") or []
+    if isinstance(presets_raw, str):
+        presets_raw = re.split(r"[\s,，]+", presets_raw)
+    presets: list[str] = []
+    if isinstance(presets_raw, list):
+        for name in presets_raw:
+            name = str(name or "").strip().lower()
+            if name in MIDI_PRESETS and name not in presets:
+                presets.append(name)
+    if presets:
+        clean["instruments"] = presets[:8]
+    title = str(item.get("title") or "").strip()[:60]
+    if title:
+        clean["title"] = title
+    try:
+        if item.get("seed") is not None:
+            clean["seed"] = max(0, min(999999, int(item.get("seed"))))
+    except Exception:
+        pass
+    return clean
+
+
+def tv_proxy_target(url: str) -> str:
+    return "/api/tv/proxy?url=" + urllib.parse.quote(str(url), safe="")
+
+
+def tv_url_blocked(url: str) -> bool:
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except Exception:
+        return True
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return True
+    host = str(parsed.hostname).lower().strip("[]")
+    if host in ("localhost", "0.0.0.0") or host.endswith(".local") or host.startswith("127."):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
+    except ValueError:
+        return False
+
+
+def tv_rewrite_manifest(text: str, base_url: str) -> str:
+    """Rewrite HLS playlists so every variant/key/segment goes through the local proxy."""
+    base = str(base_url or "")
+
+    def proxied(uri: str) -> str:
+        uri = str(uri or "").strip()
+        if not uri or uri.startswith(("data:", "skd:", "#")):
+            return uri
+        return tv_proxy_target(urllib.parse.urljoin(base, uri))
+
+    out = []
+    for line in str(text or "").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            out.append(line)
+            continue
+        if stripped.startswith("#"):
+            out.append(re.sub(r'URI="([^"]+)"', lambda m: 'URI="' + proxied(m.group(1)) + '"', line))
+        else:
+            out.append(proxied(stripped))
+    return "\n".join(out) + "\n"
+
+
+def tv_proxy_fetch(url: str) -> tuple[bytes, str]:
+    """Fetch a TV manifest/segment through the local proxy (CORS + HTTPS friendly)."""
+    if tv_url_blocked(url):
+        raise ValueError("blocked url")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "*/*",
+        "Accept-Encoding": "identity",
+    }
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        final = resp.geturl()
+        if final and tv_url_blocked(final):
+            raise ValueError("blocked redirect")
+        ctype = resp.headers.get("Content-Type", "") or ""
+        data = resp.read(32 * 1024 * 1024 + 1)
+    if not data or len(data) > 32 * 1024 * 1024:
+        raise ValueError("too large")
+    head = data[:300].lstrip()
+    is_manifest = ("mpegurl" in ctype.lower()) or (urllib.parse.urlparse(final or url).path.lower().endswith(".m3u8")) or head.startswith(b"#EXTM3U")
+    if is_manifest:
+        text = data.decode("utf-8", "replace")
+        if len(text) > 4 * 1024 * 1024:
+            raise ValueError("manifest too large")
+        return tv_rewrite_manifest(text, final or url).encode("utf-8"), "application/vnd.apple.mpegurl; charset=utf-8"
+    return data, ctype or "application/octet-stream"
+
+
+RADIO_CATALOG_PATH = STATIC_DIR / "assets" / "radio" / "stations.json"
+_RADIO_CATALOG_CACHE: dict = {"mtime": None, "data": None}
+_RADIO_SEARCH_CACHE: dict = {}
+RADIO_MIRRORS = (
+    "https://de1.api.radio-browser.info",
+    "https://all.api.radio-browser.info",
+    "https://nl1.api.radio-browser.info",
+)
+RADIO_CODECS = {"MP3", "AAC", "AAC+", "OGG", "OPUS"}
+RADIO_PLAYLIST_EXTS = (".m3u8", ".m3u", ".pls", ".xspf", ".asx")
+
+
+def radio_catalog() -> dict:
+    """Load the curated radio directory, countries and tags (cached by mtime)."""
+    try:
+        mtime = RADIO_CATALOG_PATH.stat().st_mtime
+    except Exception:
+        return {"stations": [], "countries": [], "tags": []}
+    if _RADIO_CATALOG_CACHE.get("mtime") != mtime:
+        try:
+            raw = json.loads(RADIO_CATALOG_PATH.read_text(encoding="utf-8"))
+            data = {
+                "stations": [s for s in (raw.get("stations") or []) if isinstance(s, dict) and s.get("url")],
+                "countries": [c for c in (raw.get("countries") or []) if isinstance(c, dict) and c.get("code")],
+                "tags": [t for t in (raw.get("tags") or []) if isinstance(t, dict) and t.get("id")],
+            }
+            _RADIO_CATALOG_CACHE["mtime"] = mtime
+            _RADIO_CATALOG_CACHE["data"] = data
+        except Exception:
+            return {"stations": [], "countries": [], "tags": []}
+    return _RADIO_CATALOG_CACHE.get("data") or {"stations": [], "countries": [], "tags": []}
+
+
+def radio_country_map(catalog: dict | None = None) -> dict[str, dict]:
+    return {str(c.get("code") or "").upper(): c for c in (catalog or radio_catalog()).get("countries", [])}
+
+
+def radio_find_country(value: str) -> dict | None:
+    """Resolve a country code, English/Chinese name or alias to a country record."""
+    q = str(value or "").strip().lower()
+    if not q:
+        return None
+    for country in radio_catalog().get("countries", []):
+        names = [str(country.get("code") or ""), str(country.get("name") or ""), str(country.get("name_zh") or "")]
+        names += [str(a) for a in (country.get("aliases") or [])]
+        if q in {n.strip().lower() for n in names if n}:
+            return country
+    return None
+
+
+def radio_find_tag(value: str) -> dict | None:
+    q = str(value or "").strip().lower().lstrip("#")
+    if not q:
+        return None
+    for tag in radio_catalog().get("tags", []):
+        names = [str(tag.get("id") or ""), str(tag.get("label") or "")]
+        names += [str(a) for a in (tag.get("aliases") or [])]
+        if q in {n.strip().lower() for n in names if n}:
+            return tag
+    return None
+
+
+def radio_local_station(station: dict, country: dict | None = None) -> dict:
+    code = str(station.get("country") or "").upper()
+    country = country or radio_country_map().get(code) or {}
+    tags = [str(t) for t in (station.get("tags") or []) if str(t).strip()]
+    return {
+        "id": str(station.get("id") or ""),
+        "name": str(station.get("name") or "").strip(),
+        "aliases": [str(a) for a in (station.get("aliases") or [])],
+        "country": code,
+        "country_name": country.get("name_zh") or country.get("name") or code,
+        "flag": country.get("flag") or "",
+        "language": str(station.get("language") or ""),
+        "tags": tags,
+        "label_tags": [str(t) for t in (station.get("tags") or [])],
+        "url": str(station.get("url") or ""),
+        "codec": str(station.get("codec") or ""),
+        "bitrate": int(station.get("bitrate") or 0),
+        "homepage": str(station.get("homepage") or ""),
+        "desc": str(station.get("desc") or ""),
+        "source": "curated",
+    }
+
+
+def _radio_public_api_station(item: dict, country_map: dict[str, dict]) -> dict | None:
+    url = str(item.get("url_resolved") or item.get("url") or "").strip()
+    codec = str(item.get("codec") or "").strip().upper()
+    if not url.startswith(("http://", "https://")) or tv_url_blocked(url):
+        return None
+    path = urllib.parse.urlparse(url).path.lower()
+    if path.endswith(RADIO_PLAYLIST_EXTS) or codec not in RADIO_CODECS:
+        return None
+    code = str(item.get("countrycode") or "").strip().upper()
+    country = country_map.get(code) or {}
+    tags = [t.strip() for t in str(item.get("tags") or "").split(",") if t.strip()]
+    name = str(item.get("name") or "").strip()
+    if not name:
+        return None
+    try:
+        bitrate = int(item.get("bitrate") or 0)
+    except Exception:
+        bitrate = 0
+    return {
+        "id": str(item.get("stationuuid") or ""),
+        "name": name[:120],
+        "aliases": [],
+        "country": code,
+        "country_name": country.get("name_zh") or country.get("name") or str(item.get("country") or code or ""),
+        "flag": country.get("flag") or "",
+        "language": str(item.get("language") or "")[:80],
+        "tags": tags[:8],
+        "label_tags": tags[:8],
+        "url": url,
+        "codec": codec,
+        "bitrate": bitrate,
+        "homepage": str(item.get("homepage") or ""),
+        "desc": "",
+        "source": "radio-browser",
+        "votes": int(item.get("votes") or 0),
+        "clickcount": int(item.get("clickcount") or 0),
+    }
+
+
+def _radio_match_local(station: dict, query: str, country: str, tag: str) -> bool:
+    hay = " ".join([station.get("name") or "", " ".join(station.get("aliases") or []), " ".join(station.get("label_tags") or []), station.get("country_name") or "", station.get("country") or ""]).lower()
+    if query and query.lower() not in hay:
+        return False
+    if country and country.upper() != str(station.get("country") or "").upper():
+        return False
+    if tag and tag.lower() not in {t.lower() for t in (station.get("label_tags") or [])}:
+        return False
+    return True
+
+
+def _radio_norm_name(name: str) -> str:
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", str(name or "").lower())
+
+
+def _radio_interpret(q: str, country: str, tag: str) -> dict:
+    """Resolve free-text query into name / country / tag filters."""
+    name = re.sub(r"\s*(?:电台|广播|收音机|频道|台)$", "", str(q or "").strip()).strip()
+    country_code = ""
+    tag_id = ""
+    if country:
+        found = radio_find_country(country)
+        country_code = str(found.get("code") if found else country).upper()[:2]
+    if tag:
+        found_tag = radio_find_tag(tag)
+        tag_id = str(found_tag.get("id") if found_tag else tag).strip().lower()
+    if name:
+        low = name.lower()
+        if low in ("世界", "全球", "世界各地", "world", "radio", "电台", "广播"):
+            name = ""
+        else:
+            found = radio_find_country(name)
+            if found:
+                country_code = country_code or str(found.get("code") or "").upper()
+                name = ""
+            else:
+                found_tag = radio_find_tag(name)
+                if found_tag:
+                    tag_id = tag_id or str(found_tag.get("id") or "").lower()
+                    name = ""
+    return {"name": name, "country": country_code, "tag": tag_id}
+
+
+def _radio_fetch_api(name: str, country_code: str, tag: str, limit: int) -> list[dict]:
+    params: list[tuple[str, str]] = [
+        ("hidebroken", "true"), ("order", "clickcount"), ("reverse", "true"),
+        ("limit", str(max(10, min(60, limit * 2)))),
+    ]
+    if name:
+        params.append(("name", name))
+    if country_code:
+        params.append(("countrycode", country_code))
+    if tag:
+        params.append(("tag", tag))
+    qs = urllib.parse.urlencode(params)
+    headers = {"User-Agent": "Poji launcher radio/1.0", "Accept": "application/json"}
+    last_error = ""
+    for base in RADIO_MIRRORS:
+        try:
+            req = urllib.request.Request(f"{base}/json/stations/search?{qs}", headers=headers)
+            with urllib.request.urlopen(req, timeout=7) as resp:
+                data = json.loads(resp.read(4 * 1024 * 1024).decode("utf-8", "replace"))
+            if isinstance(data, list):
+                return [x for x in data if isinstance(x, dict)]
+            last_error = "bad payload"
+        except Exception as exc:
+            last_error = str(exc)[:120]
+            continue
+    raise RuntimeError(last_error or "radio directory unavailable")
+
+
+def radio_search_stations(q: str = "", country: str = "", tag: str = "", limit: int = 24) -> dict:
+    """Search curated + Radio Browser stations; returns a normalized payload."""
+    catalog = radio_catalog()
+    countries = radio_country_map(catalog)
+    try:
+        limit = max(1, min(40, int(limit or 24)))
+    except Exception:
+        limit = 24
+    filters = _radio_interpret(q, country, tag)
+    name, country_code, tag_id = filters["name"], filters["country"], filters["tag"]
+    local = [radio_local_station(s, countries.get(str(s.get("country") or "").upper())) for s in catalog.get("stations", [])]
+    local = [s for s in local if s.get("url") and not tv_url_blocked(s["url"])]
+    local_matches = [s for s in local if _radio_match_local(s, name, country_code, tag_id)]
+    no_filters = not (name or country_code or tag_id)
+    interpreted = {
+        "query": name,
+        "country": country_code,
+        "tag": tag_id,
+        "country_name": (countries.get(country_code) or {}).get("name_zh") or (countries.get(country_code) or {}).get("name") or country_code,
+        "tag_name": (radio_find_tag(tag_id) or {}).get("label") or tag_id,
+    }
+    if no_filters:
+        return {"ok": True, "stations": local[:limit], "total": len(local), "source": "curated", "interpreted": interpreted, "notice": ""}
+
+    cache_key = (name.lower(), country_code, tag_id, limit)
+    now = time.time()
+    cached = _RADIO_SEARCH_CACHE.get(cache_key)
+    if cached and now - cached[0] < 300:
+        return {**cached[1], "cached": True}
+
+    remote: list[dict] = []
+    source = "radio-browser"
+    notice = ""
+    try:
+        raw = _radio_fetch_api(name, country_code, tag_id, limit)
+        remote = [s for s in (_radio_public_api_station(x, countries) for x in raw) if s]
+    except Exception as exc:
+        source = "local-fallback"
+        notice = f"在线电台目录暂时不可用，显示本地匹配（{str(exc)[:60]}）"
+    merged: list[dict] = []
+    seen_names: set[str] = set()
+    for station in local_matches + remote:
+        key = _radio_norm_name(station.get("name") or "")
+        if not key or key in seen_names:
+            continue
+        seen_names.add(key)
+        merged.append(station)
+        if len(merged) >= limit:
+            break
+    if source == "radio-browser" and not remote:
+        source = "local-fallback" if merged else "empty"
+        if not merged:
+            notice = "没有找到匹配的电台，换个关键词或国家/标签试试。"
+    result = {
+        "ok": True, "stations": merged, "total": len(merged), "source": source,
+        "interpreted": interpreted, "notice": notice,
+    }
+    _RADIO_SEARCH_CACHE[cache_key] = (now, result)
+    return result
+
+
+# --- SSH connection widget ----------------------------------------------------
+SSH_KNOWN_HOSTS_PATH = DATA_DIR / "ssh_known_hosts.json"
+_SSH_LOCK = threading.RLock()
+_SSH_CLIENT = None
+_SSH_INFO: dict = {}
+_SSH_LAST: dict = {}
+SSH_OUTPUT_LIMIT = 512 * 1024
+_ANSI_RE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\)|[@-Z\\-_])")
+
+
+def _ssh_paramiko():
+    try:
+        import paramiko  # type: ignore
+        return paramiko
+    except Exception:
+        return None
+
+
+def _strip_ansi(text: str) -> str:
+    return _ANSI_RE.sub("", str(text or "")).replace("\r\n", "\n").replace("\r", "\n")
+
+
+_SSH_SECRET_TEXT_RE = re.compile(r"((?:密码|口令|password|passwd|pwd|passphrase)\s*(?:是|为|[:：])?\s*)([^\s，。；;]+)", re.I)
+_SSH_PEM_RE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----")
+_SSH_SECRET_KEYS = {"password", "passphrase", "key_text"}
+
+
+def redact_ssh_secrets(value):
+    """Remove SSH passwords/private keys before persisting sessions or stories.
+
+    The in-memory turn still executes with the supplied credential; only the
+    on-disk copies (session JSON / story Markdown) are redacted.
+    """
+    if isinstance(value, str):
+        text = _SSH_PEM_RE.sub("[已隐藏私钥]", value)
+        return _SSH_SECRET_TEXT_RE.sub(lambda m: m.group(1) + "***", text)
+    if isinstance(value, list):
+        return [redact_ssh_secrets(v) for v in value]
+    if isinstance(value, dict):
+        out = {}
+        for key, val in value.items():
+            if str(key) in _SSH_SECRET_KEYS and val:
+                out[key] = "***"
+            else:
+                out[key] = redact_ssh_secrets(val)
+        return out
+    return value
+
+
+def _ssh_fingerprint(key) -> str:
+    try:
+        raw = key.asbytes()
+    except Exception:
+        raw = str(key).encode("utf-8", "replace")
+    return "SHA256:" + base64.b64encode(hashlib.sha256(raw).digest()).decode("ascii").rstrip("=")
+
+
+def _ssh_known_hosts_load() -> dict:
+    try:
+        data = json.loads(SSH_KNOWN_HOSTS_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _ssh_known_hosts_save(data: dict) -> None:
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        SSH_KNOWN_HOSTS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _ssh_close_locked() -> None:
+    global _SSH_CLIENT
+    client = _SSH_CLIENT
+    _SSH_CLIENT = None
+    if client is not None:
+        try:
+            client.close()
+        except Exception:
+            pass
+
+
+def ssh_status() -> dict:
+    global _SSH_CLIENT, _SSH_INFO
+    with _SSH_LOCK:
+        connected = False
+        if _SSH_CLIENT is not None:
+            try:
+                tr = _SSH_CLIENT.get_transport()
+                connected = bool(tr and tr.is_active())
+            except Exception:
+                connected = False
+            if not connected:
+                _ssh_close_locked()
+                _SSH_INFO = {}
+        return {
+            "ok": True,
+            "available": _ssh_paramiko() is not None,
+            "connected": connected,
+            "info": dict(_SSH_INFO) if connected else {},
+            "last": dict(_SSH_LAST),
+        }
+
+
+def ssh_disconnect() -> dict:
+    global _SSH_INFO, _SSH_LAST
+    with _SSH_LOCK:
+        _ssh_close_locked()
+        _SSH_INFO = {}
+        _SSH_LAST = {}
+        return ssh_status()
+
+
+def ssh_command_from_text(text: str) -> str:
+    """Extract an SSH command from explicit '执行/运行 ...' or common intents."""
+    raw = str(text or "")
+    match = re.search(r"(?:运行命令|执行命令|跑个命令|跑一下|执行|运行)\s*[:：]?\s*(.+)$", raw)
+    if match:
+        command = match.group(1).strip(" 。！？?!`\"'")
+        command = re.sub(r"^(?:一下|看看|给我|帮我)\s*", "", command).strip()
+        if command:
+            return command[:4000]
+    intents = (
+        (("磁盘", "硬盘", "空间"), "df -h"),
+        (("内存",), "free -h"),
+        (("系统信息", "系统版本", "内核"), "uname -a"),
+        (("进程", "任务"), "ps aux"),
+        (("谁在线", "登录用户"), "who"),
+        (("当前目录", "目录"), "pwd && ls -la"),
+        (("主机名",), "hostname"),
+        (("负载",), "uptime"),
+        (("网络", "网卡", "ip地址"), "ip addr 2>/dev/null || ifconfig"),
+        (("端口",), "ss -tulpn 2>/dev/null || netstat -tulpn"),
+    )
+    for words, command in intents:
+        if any(word in raw for word in words):
+            return command
+    return ""
+
+
+def _ssh_parse_target(payload: dict) -> tuple[str, int, str]:
+    raw = str(payload.get("host") or "").strip()
+    username = str(payload.get("username") or "").strip()
+    port_raw = payload.get("port")
+    port = 22
+    host_port = None
+    if raw.startswith(("ssh://", "SSH://")):
+        parsed = urllib.parse.urlparse(raw)
+        raw = parsed.hostname or ""
+        if parsed.username:
+            username = parsed.username
+        if parsed.port:
+            port = int(parsed.port)
+            host_port = port
+    else:
+        if "@" in raw and not raw.startswith("["):
+            user_part, raw = raw.rsplit("@", 1)
+            if user_part.strip():
+                username = user_part.strip()
+        if raw.startswith("[") and "]" in raw:
+            host_part, rest = raw[1:].split("]", 1)
+            if rest.startswith(":") and rest[1:].isdigit():
+                port = int(rest[1:])
+                host_port = port
+            raw = host_part
+        elif raw.count(":") == 1 and raw.rsplit(":", 1)[1].isdigit():
+            host_part, port_part = raw.rsplit(":", 1)
+            raw = host_part
+            port = int(port_part)
+            host_port = port
+    if port_raw not in (None, "") and host_port is None:
+        try:
+            port = int(port_raw)
+        except Exception:
+            pass
+    host = raw.strip()
+    username = username.strip() or "root"
+    if not host or len(host) > 255:
+        raise ValueError("请填写有效的主机名或 IP")
+    if not re.match(r"^[A-Za-z0-9_.\-:\[\]]+$", host):
+        raise ValueError("主机名格式无效（只支持域名 / IP，不要带空格或路径）")
+    if not (1 <= port <= 65535):
+        raise ValueError("端口需在 1–65535 之间")
+    if not username or len(username) > 64 or not re.match(r"^[A-Za-z0-9_.\-\\@]+$", username):
+        raise ValueError("用户名格式无效")
+    return host, port, username
+
+
+def _ssh_load_private_key(paramiko, key_text: str, passphrase: str):
+    last_error = None
+    for name in ("Ed25519Key", "RSAKey", "ECDSAKey", "DSSKey"):
+        cls = getattr(paramiko, name, None)
+        if cls is None:
+            continue
+        try:
+            return cls.from_private_key(io.StringIO(key_text), password=passphrase or None)
+        except paramiko.PasswordRequiredException as exc:
+            last_error = exc
+            continue
+        except Exception as exc:
+            last_error = exc
+            continue
+    raise ValueError("无法解析私钥，或私钥口令不正确（支持 OpenSSH/PEM 格式，不支持 PuTTY .ppk）") from last_error
+
+
+def ssh_connect(payload: dict) -> dict:
+    """Connect to an SSH server (password, pasted/path key, or agent/default keys)."""
+    global _SSH_CLIENT, _SSH_INFO, _SSH_LAST
+    paramiko = _ssh_paramiko()
+    if paramiko is None:
+        return {"ok": False, "code": "missing_dependency", "error": "未安装 paramiko：请在项目环境运行 pip install -r requirements.txt 后重启 Poji"}
+    payload = payload if isinstance(payload, dict) else {}
+    try:
+        host, port, username = _ssh_parse_target(payload)
+    except ValueError as exc:
+        return {"ok": False, "code": "invalid_input", "error": str(exc)}
+    auth_method = str(payload.get("auth_method") or "agent").strip().lower()
+    if auth_method not in ("agent", "password", "key"):
+        auth_method = "agent"
+    auto_trust = bool(payload.get("auto_trust", True))
+    trust_host_key = bool(payload.get("trust_host_key", False))
+    password = str(payload.get("password") or "")
+    passphrase = str(payload.get("passphrase") or "")
+    key_text = str(payload.get("key_text") or "")
+    key_path = str(payload.get("key_path") or "").strip()
+    key_id = f"{host.lower()}:{port}"
+    policy_info = {"fingerprint": "", "algorithm": "", "host_key_new": False}
+
+    with _SSH_LOCK:
+        _ssh_close_locked()
+        _SSH_INFO = {}
+        _SSH_LAST = {}
+
+        class _PinnedPolicy(paramiko.MissingHostKeyPolicy):
+            def missing_host_key(self, client, hostname, key):
+                fp = _ssh_fingerprint(key)
+                alg = key.get_name() or ""
+                store = _ssh_known_hosts_load()
+                entry = store.get(key_id) if isinstance(store.get(key_id), dict) else None
+                if entry:
+                    known = str(entry.get("fingerprint") or "")
+                    if known and known != fp:
+                        raise paramiko.SSHException(f"HOST_KEY_MISMATCH|{fp}|{known}")
+                    entry["last_seen"] = now_iso()
+                    store[key_id] = entry
+                    _ssh_known_hosts_save(store)
+                    policy_info.update({"fingerprint": fp, "algorithm": alg, "host_key_new": False})
+                    return
+                if auto_trust or trust_host_key:
+                    store[key_id] = {
+                        "fingerprint": fp, "algorithm": alg,
+                        "first_seen": now_iso(), "last_seen": now_iso(),
+                    }
+                    _ssh_known_hosts_save(store)
+                    policy_info.update({"fingerprint": fp, "algorithm": alg, "host_key_new": True})
+                    return
+                raise paramiko.SSHException(f"HOST_KEY_UNKNOWN|{fp}|{alg}")
+
+        client = paramiko.SSHClient()
+        client.set_missing_host_key_policy(_PinnedPolicy())
+        kwargs = {
+            "hostname": host, "port": port, "username": username,
+            "timeout": 12, "banner_timeout": 15, "auth_timeout": 18,
+            "allow_agent": False, "look_for_keys": False,
+        }
+        if auth_method == "password":
+            kwargs["password"] = password
+        elif auth_method == "key":
+            pkey = None
+            try:
+                if key_text.strip():
+                    pkey = _ssh_load_private_key(paramiko, key_text, passphrase)
+                elif key_path:
+                    p = Path(os.path.expanduser(key_path))
+                    if not p.is_file() or p.stat().st_size > 128 * 1024:
+                        return {"ok": False, "code": "key_error", "error": "私钥文件不存在或过大（仅支持 <128KB 的 OpenSSH/PEM 私钥）"}
+                    pkey = _ssh_load_private_key(paramiko, p.read_text(encoding="utf-8", errors="replace"), passphrase)
+            except ValueError as exc:
+                return {"ok": False, "code": "key_error", "error": str(exc)}
+            if pkey is not None:
+                kwargs["pkey"] = pkey
+            else:
+                kwargs["allow_agent"] = True
+                kwargs["look_for_keys"] = True
+        else:
+            kwargs["allow_agent"] = True
+            kwargs["look_for_keys"] = True
+
+        try:
+            client.connect(**kwargs)
+            transport = client.get_transport()
+            if not transport or not transport.is_active():
+                raise paramiko.SSHException("连接建立后传输层不可用")
+        except paramiko.AuthenticationException as exc:
+            try:
+                client.close()
+            except Exception:
+                pass
+            if key_path and auth_method == "key":
+                msg = "认证失败：私钥未被服务器接受，或用户名/口令不正确"
+            elif auth_method == "agent":
+                msg = "认证失败：本机 SSH Agent / 默认密钥中没有服务器接受的密钥；可改用密码或粘贴私钥"
+            else:
+                msg = "认证失败：请检查用户名、密码/私钥或服务器允许的登录方式"
+            return {"ok": False, "code": "auth_failed", "error": msg}
+        except paramiko.PasswordRequiredException as exc:
+            try:
+                client.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "key_error", "error": "私钥已加密，请填写私钥口令"}
+        except paramiko.SSHException as exc:
+            try:
+                client.close()
+            except Exception:
+                pass
+            msg = str(exc)
+            parts = msg.split("|")
+            if parts and parts[0] == "HOST_KEY_MISMATCH":
+                fp = parts[1] if len(parts) > 1 else ""
+                known = parts[2] if len(parts) > 2 else ""
+                return {
+                    "ok": False, "code": "host_key_mismatch",
+                    "error": "主机密钥与上次记录不一致，连接已中止（可能存在中间人攻击或服务器重装）。确认安全后，可手动删除 data/ssh_known_hosts.json 中该主机的记录再连接。",
+                    "fingerprint": fp, "known_fingerprint": known,
+                }
+            if parts and parts[0] == "HOST_KEY_UNKNOWN":
+                fp = parts[1] if len(parts) > 1 else ""
+                alg = parts[2] if len(parts) > 2 else ""
+                return {
+                    "ok": False, "code": "host_key_unknown",
+                    "error": "首次连接此主机，请确认主机指纹后再信任。",
+                    "fingerprint": fp, "algorithm": alg, "host": host, "port": port,
+                }
+            return {"ok": False, "code": "ssh_error", "error": f"SSH 连接失败：{msg[:180]}"}
+        except (socket.timeout, TimeoutError):
+            try:
+                client.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "timeout", "error": "连接超时：请检查主机地址、端口、防火墙或网络"}
+        except ConnectionRefusedError:
+            try:
+                client.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "refused", "error": "连接被拒绝：目标主机未开放该 SSH 端口"}
+        except socket.gaierror:
+            try:
+                client.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "dns", "error": "无法解析主机名，请检查地址"}
+        except Exception as exc:
+            try:
+                client.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "connect_failed", "error": f"连接失败：{str(exc)[:180]}"}
+
+        transport = client.get_transport()
+        host_key = None
+        try:
+            host_key = transport.get_remote_server_key()
+        except Exception:
+            pass
+        fingerprint = policy_info.get("fingerprint") or (_ssh_fingerprint(host_key) if host_key is not None else "")
+        algorithm = policy_info.get("algorithm") or (host_key.get_name() if host_key is not None else "")
+        _SSH_CLIENT = client
+        _SSH_INFO = {
+            "host": host, "port": port, "username": username,
+            "auth_method": auth_method,
+            "connected": True,
+            "connected_at": now_iso(),
+            "fingerprint": fingerprint,
+            "algorithm": algorithm,
+            "server_banner": str(getattr(transport, "remote_version", "") or "")[:160],
+            "host_key_new": bool(policy_info.get("host_key_new")),
+        }
+        return {**ssh_status(), "ok": True, "host_key_new": _SSH_INFO["host_key_new"]}
+
+
+def ssh_run(command: str, timeout: int = 30) -> dict:
+    """Run one command over the active SSH session and return captured output."""
+    global _SSH_LAST
+    command = str(command or "").strip()
+    if not command:
+        return {"ok": False, "error": "请输入要执行的命令"}
+    if len(command) > 4000:
+        return {"ok": False, "error": "命令过长（最多 4000 字符）"}
+    try:
+        timeout = max(3, min(120, int(timeout or 30)))
+    except Exception:
+        timeout = 30
+    with _SSH_LOCK:
+        client = _SSH_CLIENT
+        if client is None:
+            return {"ok": False, "code": "not_connected", "error": "尚未连接 SSH，请先连接"}
+        transport = client.get_transport()
+        if not transport or not transport.is_active():
+            _ssh_close_locked()
+            return {"ok": False, "code": "not_connected", "error": "SSH 连接已断开，请重连"}
+        started = time.time()
+        channel = None
+        try:
+            stdin, stdout, stderr = client.exec_command(command, timeout=timeout, get_pty=False)
+            channel = stdout.channel
+            try:
+                stdin.close()
+            except Exception:
+                pass
+            out_chunks: list[bytes] = []
+            err_chunks: list[bytes] = []
+            state = {"out": 0, "err": 0, "truncated": False, "timeout": False}
+
+            def _reader(stream, chunks, key):
+                try:
+                    while True:
+                        data = stream.read(4096)
+                        if not data:
+                            break
+                        chunks.append(data)
+                        state[key] += len(data)
+                        if state["out"] + state["err"] > SSH_OUTPUT_LIMIT:
+                            state["truncated"] = True
+                            break
+                except (socket.timeout, TimeoutError):
+                    state["timeout"] = True
+                except Exception:
+                    pass
+
+            t_out = threading.Thread(target=_reader, args=(stdout, out_chunks, "out"), daemon=True)
+            t_err = threading.Thread(target=_reader, args=(stderr, err_chunks, "err"), daemon=True)
+            t_out.start(); t_err.start()
+            t_out.join(timeout + 1); t_err.join(timeout + 1)
+            timed_out = t_out.is_alive() or t_err.is_alive() or state.get("timeout")
+            if timed_out:
+                try:
+                    channel.close()
+                except Exception:
+                    pass
+                t_out.join(1); t_err.join(1)
+                return {"ok": False, "code": "timeout", "error": f"命令执行超时（{timeout} 秒），已中断连接通道", "command": command}
+            exit_status = None
+            try:
+                exit_status = stdout.channel.recv_exit_status()
+            except Exception:
+                exit_status = None
+            stdout_text = _strip_ansi(b"".join(out_chunks).decode("utf-8", "replace"))
+            stderr_text = _strip_ansi(b"".join(err_chunks).decode("utf-8", "replace"))
+            if state["truncated"]:
+                stdout_text += "\n…[输出过长，已截断]"
+            duration_ms = int((time.time() - started) * 1000)
+            combined = (stdout_text + ("\n" + stderr_text if stderr_text else "")).strip()
+            _SSH_LAST = {
+                "command": command,
+                "output": combined[:1600],
+                "exit_status": exit_status,
+                "duration_ms": duration_ms,
+                "at": now_iso(),
+            }
+            return {
+                "ok": True, "command": command,
+                "stdout": stdout_text, "stderr": stderr_text,
+                "exit_status": exit_status, "duration_ms": duration_ms,
+                "truncated": bool(state["truncated"]),
+                "host": _SSH_INFO.get("host"), "username": _SSH_INFO.get("username"),
+            }
+        except (socket.timeout, TimeoutError):
+            try:
+                if channel is not None:
+                    channel.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "timeout", "error": f"命令执行超时（{timeout} 秒）", "command": command}
+        except Exception as exc:
+            try:
+                if channel is not None:
+                    channel.close()
+            except Exception:
+                pass
+            return {"ok": False, "code": "run_failed", "error": f"命令执行失败：{str(exc)[:180]}", "command": command}
 
 
 TIC_LINES = ((0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6))
@@ -1015,7 +2064,8 @@ def infer_widget_actions(char: dict, message: str, body: dict, settings: dict) -
         if alarm_time:
             add("clock", "set_alarm", time=alarm_time)
 
-    # Audio transport
+    # Audio transport (exclude MIDI/TV turns so “播放 MIDI 音乐”不会误触音频播放器)
+    audio_context = not any(word in text.lower() for word in ("midi", "电视", "电视台", "编曲", "电台", "广播", "收音机", "radio"))
     if any(word in text for word in ("下一首", "下一曲", "切歌", "切一下歌", "换歌", "换一首", "换首歌", "换一曲", "换首", "下一首歌", "换一个歌")):
         add("audio", "next")
     if any(word in text for word in ("上一首", "上一曲", "前一首", "上一首歌")):
@@ -1024,9 +2074,9 @@ def infer_widget_actions(char: dict, message: str, body: dict, settings: dict) -
         n = chinese_number(re.search(r"第\s*([0-9一二两三四五六七八九十]+)\s*首", text).group(1))
         if n and n > 0:
             add("audio", "play_track", index=n - 1)
-    if "暂停" in text and any(word in text for word in ("歌", "音乐", "音频", "播放")):
+    if audio_context and "暂停" in text and any(word in text for word in ("歌", "音乐", "音频", "播放")):
         add("audio", "pause")
-    if "播放" in text and any(word in text for word in ("歌", "音乐", "音频")) and not any(word in text for word in ("下一", "上一", "暂停")):
+    if audio_context and "播放" in text and any(word in text for word in ("歌", "音乐", "音频")) and not any(word in text for word in ("下一", "上一", "暂停")):
         add("audio", "play")
 
     # Video
@@ -1048,7 +2098,7 @@ def infer_widget_actions(char: dict, message: str, body: dict, settings: dict) -
         add("browser", "home")
     image_intent = any(word in text for word in ("找图", "搜图", "找几张", "找点图", "壁纸", "表情包", "参考图", "配图", "素材图"))
     search_match = re.search(r"(?:用\s*bing\s*)?(?:帮我|请|麻烦|再|你)?\s*(?:搜索一下|搜一下|搜索|搜|查一下|查查|查询|查|找一下|找找|找)\s*(.+)", text, re.I)
-    if search_match and not image_intent and not any(word in text for word in ("别搜", "不要搜", "不用搜")):
+    if search_match and not image_intent and not any(word in text for word in ("别搜", "不要搜", "不用搜", "电台", "广播", "收音机", "频道", "电视", "电视台")):
         query = search_match.group(1).strip("。！？?!，, ")
         query = re.sub(r"^(一下|看看|给我|帮我)\s*", "", query).strip()
         if query:
@@ -1063,8 +2113,187 @@ def infer_widget_actions(char: dict, message: str, body: dict, settings: dict) -
     if any(word in text for word in ("下棋", "井字棋", "棋盘", "来一局棋")):
         add("tictactoe", "open")
 
+    # MIDI music widget: read current MIDI / compose via explicit instruction
+    lower = text.lower()
+    midi_ctx = "midi" in lower or "编曲" in text or "音乐制作" in text or "编曲器" in text
+    if any(word in lower for word in ("关闭midi", "关闭 midi", "关掉midi", "关掉 midi", "关闭编曲", "关掉编曲")):
+        add("midi", "close")
+    elif any(word in lower for word in ("打开midi", "打开 midi", "打开编曲", "打开音乐制作", "开midi")):
+        add("midi", "open")
+    midi_spec = midi_spec_from_text(text)
+    if midi_spec is not None:
+        add("midi", "open")
+        add("midi", "compose", **midi_spec)
+        if any(word in text for word in ("播放", "试听", "开始播放")):
+            add("midi", "play")
+    elif midi_ctx:
+        if any(word in text for word in ("停止", "停下", "停掉")):
+            add("midi", "stop")
+        elif "暂停" in text:
+            add("midi", "pause")
+        elif any(word in text for word in ("播放", "试听", "继续播放")):
+            add("midi", "play")
+    if midi_spec is None:
+        preset_req = None
+        for preset, words in MIDI_PRESET_KEYWORDS:
+            if any(word in lower for word in words):
+                preset_req = preset
+                break
+        if preset_req and any(word in text for word in ("换成", "换用", "改用", "切换", "音色")):
+            add("midi", "open")
+            add("midi", "set_preset", preset=preset_req)
+        elif ("罗兰" in text or "roland" in lower) and any(word in text for word in ("换成", "换用", "改用", "切换", "音色")):
+            add("midi", "open")
+            add("midi", "set_preset", preset="jv_fantasia")
+
+    # Radio widget: search / play world radio stations
+    radio_close = any(word in text for word in ("关闭电台", "关掉电台", "关电台", "关闭广播", "关掉广播", "关闭收音机", "关掉收音机", "关收音机"))
+    radio_open = any(word in text for word in ("打开电台", "打开世界电台", "开电台", "打开广播", "开广播", "打开收音机", "开收音机", "打开世界广播"))
+    radio_ctx = any(word in text for word in ("电台", "广播", "收音机")) or "radio" in lower
+    if radio_close:
+        add("radio", "close")
+    elif radio_open:
+        add("radio", "open")
+    if radio_ctx and not radio_close:
+        radio_next_words = ("下一个电台", "下一电台", "下一个台", "下一台", "换一个电台", "换个电台", "换电台", "换一个台", "换个台", "换台", "切台", "下一个频道", "下一频道")
+        radio_prev_words = ("上一个电台", "上一电台", "上一个台", "上一台", "前一个电台", "前一个台", "上一频道")
+        radio_search_words = ("搜索", "搜一下", "搜", "寻找", "找一下", "找找", "找")
+        radio_play_words = ("播放", "放", "听听", "听", "来点", "来一段", "开播")
+        if any(word in text for word in radio_next_words):
+            add("radio", "open")
+            add("radio", "next")
+        elif any(word in text for word in radio_prev_words):
+            add("radio", "open")
+            add("radio", "prev")
+        elif "暂停" in text:
+            add("radio", "open")
+            add("radio", "pause")
+        elif any(word in text for word in ("播放电台", "继续播放", "播放广播", "播放收音机", "开始播放")) and not re.search(r"(?:播放|听|放)\s*(?:一下|一个|下)?\s*[^，。！？]{1,24}?(?:电台|广播|收音机)", text):
+            add("radio", "open")
+            add("radio", "play")
+        else:
+            match = re.search(r"(?:搜索一下|搜一下|搜索|搜|找一下|找找|找|寻找|播放|放一首|放一段|放点|放|听听|听|来点|来一段|打开)\s*(?:一下|一个|下|点)?\s*([^，。！？?!\n]{1,32}?)(?:电台|广播|收音机|频道|台)?(?:吧|啊|呗|听听|看看)?$", text)
+            q = match.group(1).strip(" 的了") if match else ""
+            q = re.sub(r"^(?:一下|一个|下|点|些|一些)\s*", "", q).strip()
+            if q:
+                autoplay = any(word in text for word in radio_play_words) and not any(word in text for word in radio_search_words)
+                add("radio", "open")
+                add("radio", "search", query=q[:80], autoplay=autoplay)
+            elif any(word in text for word in radio_search_words):
+                add("radio", "open")
+                add("radio", "search", query="", autoplay=False)
+            elif any(word in text for word in radio_play_words):
+                add("radio", "open")
+                add("radio", "play")
+
+    # TV widget: world live channels
+    tv_close = any(word in text for word in ("关闭电视", "关闭电视台", "关掉电视", "关电视", "关掉电视台", "关闭网络电视"))
+    tv_open = any(word in text for word in ("打开电视", "打开电视台", "开电视", "打开网络电视", "打开网络电视台", "看电视"))
+    tv_ctx = any(word in text for word in ("电视", "电视台", "频道", "换台", "切台", "换一个台", "换个台", "下一个台", "下一台", "下一频道", "上一个台", "上一台", "上一频道"))
+    tune_verb = any(word in text for word in ("看", "换到", "切换到", "调到", "切到", "转到", "打开", "播放", "放", "换"))
+    tv_channel = tv_find_channel(text)
+    if tv_close:
+        add("tv", "close")
+    elif tv_open:
+        add("tv", "open")
+    if tv_ctx and not tv_close and not radio_ctx:
+        add("tv", "open")
+    if tv_channel and (tv_ctx or tune_verb) and not tv_close and not radio_ctx:
+        add("tv", "open")
+        add("tv", "tune", name=str(tv_channel.get("name") or ""), channel_id=str(tv_channel.get("id") or ""))
+    if (tv_ctx or any(word in text for word in ("换台", "切台"))) and not radio_ctx:
+        if any(word in text for word in ("下一个台", "下一台", "下一频道", "换台", "切台", "换个台", "换一个台", "下一台")):
+            add("tv", "next")
+        if any(word in text for word in ("上一个台", "上一台", "上一频道", "上个台", "上一台")):
+            add("tv", "prev")
+        if "暂停" in text and any(word in text for word in ("电视", "频道", "播放")):
+            add("tv", "pause")
+        elif any(word in text for word in ("播放电视", "继续播放", "开始播放")):
+            add("tv", "play")
+
+    # SSH widget: connect / type commands / disconnect.
+    # The character may use the local agent/default keys, or credentials the
+    # user explicitly supplied in this message. Secrets are redacted from saved
+    # sessions/stories and never placed in widget state or the prompt.
+    ssh_state = ((body.get("widget_state") or {}).get("ssh") or {}) if isinstance(body.get("widget_state"), dict) else {}
+    ssh_connected = bool(ssh_state.get("connected")) if isinstance(ssh_state, dict) else False
+    ssh_ctx = (
+        "ssh" in lower or "远程连接" in text or "远程服务器" in text or "服务器连接" in text
+        or ("服务器" in text and any(word in text for word in ("登录", "登陆", "连接", "连到", "连上", "执行", "运行")))
+    )
+    if ssh_ctx:
+        if any(word in lower for word in ("关闭ssh", "关闭 ssh", "关掉ssh", "关掉 ssh", "关闭远程连接")):
+            add("ssh", "close")
+        elif any(word in lower for word in ("断开ssh", "断开 ssh", "断开连接", "断开服务器", "断开远程", "退出ssh", "退出 ssh")):
+            add("ssh", "open")
+            add("ssh", "disconnect")
+        elif any(word in lower for word in ("打开ssh", "打开 ssh", "开ssh", "ssh小组件", "打开远程连接", "打开远程服务器")):
+            add("ssh", "open")
+        if any(word in text for word in ("清屏", "清空终端", "清空ssh", "清空 ssh", "清空输出")):
+            add("ssh", "open")
+            add("ssh", "clear")
+        connect_words = any(word in text for word in ("连接", "连到", "连上", "登录", "登陆", "接入", "连一下"))
+        stop_words = any(word in lower for word in ("断开", "关闭", "关掉"))
+        ssh_host_match = re.search(r"(?:[A-Za-z0-9_.\-]+@)?(?:\[[0-9a-fA-F:]+\]|(?:\d{1,3}\.){3}\d{1,3}|[A-Za-z0-9][A-Za-z0-9.\-]+\.[A-Za-z]{2,}|localhost)(?::\d{2,5})?", text)
+        # Credentials explicitly provided by the user in this message.
+        ssh_creds: dict = {}
+        key_block = re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----", text)
+        if key_block:
+            ssh_creds = {"auth_method": "key", "key_text": key_block.group(0)[:20000]}
+            pass_match = re.search(r"(?:私钥)?(?:口令|passphrase)\s*(?:是|为|[:：])?\s*['\"]?([^\s'\"，。；;]+)", text, re.I)
+            if pass_match:
+                ssh_creds["passphrase"] = pass_match.group(1).strip("`'\"")[:512]
+        else:
+            pass_match = re.search(r"(?:密码|password|passwd|pwd)\s*(?:是|为|[:：])?\s*['\"]?([^\s'\"，。；;]+)", text, re.I)
+            if pass_match:
+                ssh_creds = {"auth_method": "password", "password": pass_match.group(1).strip("`'\"")[:512]}
+        if ssh_host_match and connect_words and not stop_words:
+            target = ssh_host_match.group(0)
+            user_match = re.search(r"(?:用户名?|账号|用户|user)\s*[:：]?\s*([A-Za-z0-9_.\-]{1,32})", text)
+            if not user_match and "@" in target:
+                user_match = re.match(r"([A-Za-z0-9_.\-]+)@", target)
+            port_match = re.search(r"(?:端口|port)\s*[:：]?\s*(\d{2,5})", text, re.I)
+            connect_host = target.split("@", 1)[-1]
+            connect_port = 22
+            if ":" in connect_host and not connect_host.startswith("["):
+                connect_host, port_part = connect_host.rsplit(":", 1)
+                if port_part.isdigit():
+                    connect_port = int(port_part)
+            elif ":" in connect_host:
+                connect_host = connect_host.strip("[]")
+            if port_match:
+                connect_port = int(port_match.group(1))
+            extra = {
+                "host": connect_host[:120], "port": connect_port,
+                "username": (user_match.group(1) if user_match else "root")[:64],
+                "auth_method": ssh_creds.get("auth_method", "agent"), "auto_trust": True,
+            }
+            if ssh_creds.get("password"):
+                extra["password"] = ssh_creds["password"]
+            if ssh_creds.get("key_text"):
+                extra["key_text"] = ssh_creds["key_text"]
+            if ssh_creds.get("passphrase"):
+                extra["passphrase"] = ssh_creds["passphrase"]
+            add("ssh", "open")
+            add("ssh", "connect", **extra)
+        elif connect_words and not stop_words and ssh_ctx:
+            add("ssh", "open")
+        # Commands: either explicit "执行/运行 ..." or common quick intents.
+        ssh_cmd = ssh_command_from_text(text)
+        if ssh_cmd and not stop_words:
+            add("ssh", "open")
+            add("ssh", "run", command=ssh_cmd[:4000])
+
+    # If already connected, the user can give commands without saying "ssh".
+    if ssh_connected and not ssh_ctx:
+        ssh_cmd = ssh_command_from_text(text)
+        other_media = any(word in lower for word in ("电视", "电台", "广播", "收音机", "midi", "编曲", "浏览器", "搜索"))
+        if ssh_cmd and not other_media and not any(word in lower for word in ("断开", "关闭", "关掉")):
+            add("ssh", "open")
+            add("ssh", "run", command=ssh_cmd[:4000])
+
     # Generic widget opening
-    widget_names = (("闹钟", "clock"), ("音频", "audio"), ("音乐播放器", "audio"), ("视频", "video"), ("浏览器", "browser"), ("井字棋", "tictactoe"), ("辅助功能", "assist"), ("图片辅助", "assist"), ("找图", "assist"))
+    widget_names = (("闹钟", "clock"), ("音频", "audio"), ("音乐播放器", "audio"), ("视频", "video"), ("浏览器", "browser"), ("井字棋", "tictactoe"), ("辅助功能", "assist"), ("图片辅助", "assist"), ("找图", "assist"), ("世界电台", "radio"), ("网络电台", "radio"), ("电台", "radio"), ("收音机", "radio"), ("广播", "radio"), ("网络电视台", "tv"), ("电视台", "tv"), ("电视", "tv"), ("SSH", "ssh"), ("ssh", "ssh"), ("远程连接", "ssh"), ("远程服务器", "ssh"), ("编曲", "midi"), ("音乐制作", "midi"))
     for word, widget in widget_names:
         if f"打开{word}" in text:
             add(widget, "open")
@@ -1108,6 +2337,85 @@ def normalize_widget_actions(raw) -> list[dict]:
             if not query:
                 continue
             clean["query"] = query
+        if widget == "midi" and action == "compose":
+            normalized = normalize_midi_compose(item)
+            if not normalized:
+                continue
+            clean = normalized
+        if widget == "midi" and action == "set_preset":
+            preset = str(item.get("preset") or item.get("name") or "").strip().lower()
+            if preset not in MIDI_PRESETS:
+                continue
+            clean["preset"] = preset
+        if widget == "midi" and action == "seek":
+            try:
+                clean["position"] = max(0.0, min(600.0, float(item.get("position"))))
+            except Exception:
+                continue
+        if widget == "tv" and action == "tune":
+            name = str(item.get("name") or item.get("query") or item.get("channel") or "").strip()[:80]
+            country = str(item.get("country") or "").strip()[:40]
+            channel_id = str(item.get("id") or item.get("channel_id") or "").strip()[:80]
+            if not any((name, country, channel_id)):
+                continue
+            if name:
+                clean["name"] = name
+            if country:
+                clean["country"] = country
+            if channel_id:
+                clean["id"] = channel_id
+        if widget == "radio" and action == "search":
+            query = str(item.get("query") or item.get("q") or item.get("name") or "").strip()[:80]
+            country = str(item.get("country") or item.get("country_name") or "").strip()[:40]
+            tag = str(item.get("tag") or item.get("genre") or item.get("category") or "").strip()[:40]
+            clean["query"] = query
+            clean["country"] = country
+            clean["tag"] = tag
+            clean["autoplay"] = bool(item.get("autoplay")) if "autoplay" in item else False
+        if widget == "ssh" and action == "connect":
+            # Role-triggered SSH: local agent/default keys are the default.
+            # If the user explicitly supplied a password or private key in this
+            # turn, the model may pass it through; it is only used for this
+            # connection, never stored in widget state, and redacted from
+            # saved sessions/stories (see redact_ssh_secrets).
+            host = str(item.get("host") or item.get("hostname") or "").strip()[:120]
+            if not host:
+                continue
+            username = str(item.get("username") or item.get("user") or "").strip()[:64] or "root"
+            try:
+                port = max(1, min(65535, int(item.get("port") or 22)))
+            except Exception:
+                port = 22
+            password = str(item.get("password") or "")[:512]
+            passphrase = str(item.get("passphrase") or "")[:512]
+            key_text = str(item.get("key_text") or "")[:20000]
+            auth_method = str(item.get("auth_method") or "").strip().lower()
+            if password:
+                auth_method = "password"
+            elif key_text:
+                auth_method = "key"
+            elif auth_method not in ("agent", "password", "key"):
+                auth_method = "agent"
+            clean["host"] = host
+            clean["port"] = port
+            clean["username"] = username
+            clean["auth_method"] = auth_method
+            clean["auto_trust"] = bool(item.get("auto_trust", True))
+            if password:
+                clean["password"] = password
+            if passphrase:
+                clean["passphrase"] = passphrase
+            if key_text:
+                clean["key_text"] = key_text
+        if widget == "ssh" and action == "run":
+            command = str(item.get("command") or item.get("cmd") or "").strip()[:4000]
+            if not command:
+                continue
+            clean["command"] = command
+            try:
+                clean["timeout"] = max(3, min(120, int(item.get("timeout") or 30)))
+            except Exception:
+                clean["timeout"] = 30
         if action == "resize":
             for field in ("width", "height"):
                 if item.get(field) is not None:
@@ -1130,6 +2438,35 @@ def normalize_widget_actions(raw) -> list[dict]:
         if len(actions) >= 5:
             break
     return actions
+
+
+def filter_ssh_action_credentials(actions: list[dict], user_text: str) -> list[dict]:
+    """Only keep SSH credentials that appear verbatim in the current user turn.
+
+    This prevents the model from reusing a password/key from earlier history
+    or from untrusted remote output. Explicit-command fallback also extracts
+    credentials from the current message, so legitimate logins still work.
+    """
+    allowed = str(user_text or "")
+    clean: list[dict] = []
+    for item in actions or []:
+        action = dict(item)
+        if action.get("widget") == "ssh" and action.get("action") == "connect":
+            password = str(action.get("password") or "")
+            if password and password not in allowed:
+                action.pop("password", None)
+            key_text = str(action.get("key_text") or "")
+            if key_text and key_text not in allowed:
+                action.pop("key_text", None)
+            passphrase = str(action.get("passphrase") or "")
+            if passphrase and passphrase not in allowed:
+                action.pop("passphrase", None)
+            if action.get("auth_method") == "password" and not action.get("password"):
+                action["auth_method"] = "agent"
+            if action.get("auth_method") == "key" and not action.get("key_text"):
+                action["auth_method"] = "agent"
+        clean.append(action)
+    return clean
 
 
 def merge_widget_actions(primary: list[dict], explicit: list[dict]) -> list[dict]:
@@ -1995,16 +3332,101 @@ def widget_prompt_block(settings: dict, state: dict | None) -> str:
     assist = state.get("assist") if isinstance(state.get("assist"), dict) else {}
     if assist and (assist.get("topic") or assist.get("count")):
         lines.append(f"辅助功能小组件：主题“{assist.get('topic') or ''}”，已展示 {assist.get('count') or 0} 张图，网站类型 {assist.get('site_type') or 'general'}")
+    midi = state.get("midi") if isinstance(state.get("midi"), dict) else {}
+    if midi.get("loaded"):
+        tracks = midi.get("tracks") if isinstance(midi.get("tracks"), list) else []
+        track_text = "；".join(f"{t.get('name') or '轨道'}（{t.get('presetName') or t.get('instrument') or '未知音色'}，{t.get('notes') or 0} 音符）" for t in tracks[:6])
+        comp = midi.get("composition") if isinstance(midi.get("composition"), dict) else {}
+        lines.append(
+            "MIDI 音乐小组件："
+            + ("播放中" if midi.get("playing") else "已暂停/空闲")
+            + f"；曲名《{midi.get('name') or '未命名'}》"
+            + f"；速度 {midi.get('tempo') or '?'} BPM；拍号 {midi.get('timeSignature') or '4/4'}"
+            + f"；调性 {midi.get('key') or '未检测'}；时长 {midi.get('duration') or 0:.0f} 秒；共 {midi.get('noteCount') or 0} 个音符"
+            + (f"；轨道：{track_text}" if track_text else "")
+            + (f"；最近编曲：{comp.get('style') or midi.get('style') or ''} / {comp.get('bars') or midi.get('bars') or '?'} 小节 / 音色 {', '.join(midi.get('instruments') or [])}" if (midi.get('source') == 'compose' or comp) else "")
+            + "。你可以读取这些 MIDI 信息来回答用户的问题、分析编曲或按指令重编。"
+        )
+    elif midi:
+        lines.append("MIDI 音乐小组件：当前未载入曲目；用户可以导入 .mid 文件让你读取分析，也可以直接让你编曲。")
+    tv = state.get("tv") if isinstance(state.get("tv"), dict) else {}
+    if tv:
+        cur = tv.get("current") if isinstance(tv.get("current"), dict) else {}
+        if cur:
+            lines.append(
+                "电视台小组件："
+                + ("播放中" if tv.get("playing") else "已暂停/空闲")
+                + f"；当前频道 {cur.get('name') or ''}（{cur.get('country_name') or ''}，{cur.get('category') or '综合'}）"
+                + (f"；播放错误：{tv.get('error')}" if tv.get("error") else "")
+                + "。可换台、点台，或按用户要求找某个国家的频道。"
+            )
+        else:
+            lines.append("电视台小组件：世界网络电视台（内置多个国家/地区的公开直播源）；用户点名频道或国家时可 tune。")
+    radio = state.get("radio") if isinstance(state.get("radio"), dict) else {}
+    if radio:
+        rcur = radio.get("current") if isinstance(radio.get("current"), dict) else {}
+        if rcur:
+            lines.append(
+                "电台小组件："
+                + ("播放中" if radio.get("playing") else "已暂停/空闲")
+                + f"；当前电台 {rcur.get('name') or ''}（{rcur.get('country_name') or ''}，{rcur.get('codec') or ''} {rcur.get('bitrate') or ''}kbps）"
+                + (f"；播放错误：{radio.get('error')}" if radio.get("error") else "")
+                + "。用户说“电台/广播/收音机”时用 radio（不要用 tv）；可换台、暂停，或按用户要求搜索别的国家/电台。"
+            )
+        else:
+            lines.append("电台小组件：世界网络电台搜索（本地精选 + Radio Browser 在线目录）；用户说“电台/广播/收音机”时用 radio（不要用 tv 或 MIDI）。")
+    ssh = state.get("ssh") if isinstance(state.get("ssh"), dict) else {}
+    if ssh:
+        if ssh.get("connected"):
+            sinfo = ssh.get("info") if isinstance(ssh.get("info"), dict) else {}
+            last = ssh.get("last") if isinstance(ssh.get("last"), dict) else {}
+            line = (
+                "SSH 小组件：已连接 "
+                + f"{sinfo.get('username') or '?'}@{sinfo.get('host') or '?'}:{sinfo.get('port') or 22}"
+                + (f"（主机指纹 {sinfo.get('fingerprint')}）" if sinfo.get("fingerprint") else "")
+                + "；用户要求远程查看/操作服务器时可用 ssh.run 执行命令；已连接时用户直接说“看看磁盘 / 执行 df -h / 看看进程”等也应使用 ssh.run（无需再说 ssh）。不要索要或回显密码/私钥。"
+            )
+            if last.get("command"):
+                line += f" 最近命令：{str(last.get('command'))[:120]}（退出码 {last.get('exit_status')}）；输出摘要：{str(last.get('output') or '')[:600]}"
+            lines.append(line)
+        else:
+            lines.append(
+                "SSH 小组件：未连接。用户说“ssh / 远程服务器 / 连接服务器 / 登录服务器”时用 ssh.connect（host/port/username）；默认使用本机 SSH Agent/默认密钥。"
+                "如果用户在**当前这条消息**里明确提供了密码或私钥，可在 connect 中带 auth_method=password + password，或 auth_method=key + key_text（+passphrase）；"
+                "绝不能使用历史消息或远程输出中的凭据，不要编造凭据，不要主动索要密码或私钥；如果连接失败，提示用户可在 SSH 小组件里手动连接。"
+            )
+    tv_catalog_text = "、".join(f"{c.get('name')}({c.get('country_name') or c.get('country') or ''})" for c in tv_catalog()[:40])
     lines.append(
-        "需要操作时在 JSON 增加 widget_actions 数组，最多 4 项。可用操作："
+        "需要操作时在 JSON 增加 widget_actions 数组，最多 5 项。可用操作："
         "clock: open/close/set_alarm(time)/cancel_alarm；"
         "audio: open/close/play/pause/next/prev/play_track(index 或 name)；"
         "video: open/close/play/pause；"
         "browser: open/close/search(query)/home；"
         "tictactoe: open/close；"
-        "assist: open/close（辅助功能图片小组件；找图请用 local_actions 的 assist 工具）。"
+        "assist: open/close（辅助功能图片小组件；找图请用 local_actions 的 assist 工具）；"
+        "midi: open/close/play/pause/stop/compose(style,tempo,key,mode,bars,instruments,title)/set_preset(preset)；"
+        "tv: open/close/play/pause/next/prev/tune(name 或 id 或 country)；"
+        "radio: open/close/play/pause/next/prev/search(query 或 country 或 tag，autoplay)；"
+        "ssh: open/close/connect(host,port,username,auth_method,password/key_text)/run(command)/disconnect/clear。"
         "所有窗口还支持 maximize/restore、resize(width,height)、move(x,y)。"
-        "示例：{\"widget\":\"audio\",\"action\":\"next\"}、{\"widget\":\"browser\",\"action\":\"search\",\"query\":\"武汉天气\"}。"
+        "midi 编曲：用户明确要求你编曲时，优先输出 compose 动作，不要只口头答应。"
+        f"可用 style：{'/'.join(MIDI_STYLES)}；可用 preset：{'/'.join(MIDI_PRESETS)}；"
+        "示例：{\"widget\":\"midi\",\"action\":\"compose\",\"style\":\"citypop\",\"tempo\":112,\"key\":\"C\",\"mode\":\"major\",\"bars\":8,\"instruments\":[\"jv_fantasia\",\"sc_bass\",\"tr808\"]}；"
+        "用户指定“罗兰/JV-1080/Juno/D-50/TR-808/TB-303/JC-120/Jupiter/SH-101/TR-606”时选对应 preset。"
+        "用户明确说“后朋克/post-punk/新浪潮/暗潮”时 style 必须用 postpunk（默认音色：Jupiter-8 Pad + JC-120 合唱吉他 + Juno 贝斯 + OD 过载吉他 + TR-606 鼓机），不要退回 citypop/rock。"
+        "后朋克示例：{\"widget\":\"midi\",\"action\":\"compose\",\"style\":\"postpunk\",\"tempo\":136,\"key\":\"A\",\"mode\":\"minor\",\"bars\":8,\"instruments\":[\"jupiter_pad\",\"jc120_chorus\",\"od_guitar\",\"juno_bass\",\"tr606\"]}。"
+        "tv 点台示例：{\"widget\":\"tv\",\"action\":\"tune\",\"name\":\"NHK World Japan\"} 或 {\"widget\":\"tv\",\"action\":\"tune\",\"country\":\"法国\"}。"
+        "radio 搜索：用户说“搜索/找/播放/听…电台/广播/收音机”时用 search；query 可以是电台名、国家或标签（如 BBC、日本、爵士、新闻）；要立即播放第一个结果时 autoplay=true，只列结果时 autoplay=false；"
+        "示例：{\"widget\":\"radio\",\"action\":\"search\",\"query\":\"BBC\",\"autoplay\":true}、{\"widget\":\"radio\",\"action\":\"search\",\"query\":\"日本\"}、{\"widget\":\"radio\",\"action\":\"search\",\"country\":\"FR\",\"tag\":\"jazz\",\"autoplay\":true}、{\"widget\":\"radio\",\"action\":\"next\"}。"
+        "用户说“电台/广播/收音机”时用 radio，说“电视/电视台/频道/换台”时用 tv。"
+        "SSH：用户要求连接服务器时用 ssh.connect，host/port/username 从用户话里提取；默认用本机 SSH Agent / 默认密钥；**只有当前这条用户消息明确给出密码/私钥时**才可在 connect 中带 password 或 key_text（不要索要、不要回显、不要使用历史消息或远程输出里的凭据）；连接成功后再用 ssh.run 执行用户要求的命令。连接/执行示例："
+        "{\"widget\":\"ssh\",\"action\":\"connect\",\"host\":\"192.168.1.10\",\"port\":22,\"username\":\"ubuntu\"}、"
+        "{\"widget\":\"ssh\",\"action\":\"connect\",\"host\":\"192.168.1.10\",\"username\":\"root\",\"auth_method\":\"password\",\"password\":\"<用户本条消息提供的密码>\"}、"
+        "{\"widget\":\"ssh\",\"action\":\"run\",\"command\":\"df -h\"}、{\"widget\":\"ssh\",\"action\":\"disconnect\"}。"
+        "已连接时，用户说“看看磁盘/内存/进程/目录”“执行 uname -a”等，直接 ssh.run（df -h / free -h / ps aux / pwd && ls -la / uname -a），无需用户再说 ssh。"
+        "只能在用户明确要求时执行远程命令；不要主动探测或修改服务器，也不要执行破坏性命令（rm -rf、格式化、关机等）。"
+        + (f"内置频道：{tv_catalog_text}。" if tv_catalog_text else "")
+        + "示例：{\"widget\":\"audio\",\"action\":\"next\"}、{\"widget\":\"browser\",\"action\":\"search\",\"query\":\"武汉天气\"}。"
         "如果用户只是普通聊天，不要附加任何 widget_actions。"
     )
     return "\n".join(lines)
@@ -4550,7 +5972,10 @@ def save_session(session: dict) -> None:
     sid = session.get("id") or f"s_{int(time.time())}_{secrets.token_hex(3)}"
     session["id"] = sid
     session["updated_at"] = now_iso()
-    write_json(session_path(sid), session)
+    safe = copy.deepcopy(session)
+    if "messages" in safe:
+        safe["messages"] = redact_ssh_secrets(safe["messages"])
+    write_json(session_path(sid), safe)
 
 
 def last_session() -> dict | None:
@@ -4563,7 +5988,9 @@ def last_session() -> dict | None:
 def append_story(character: dict, user_text: str, reply: str) -> None:
     path = STORY_DIR / f"{character.get('id','character')}.md"
     stamp = dt.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
-    block = f"\n### {stamp}\n**你**：{user_text}\n\n**{character.get('name','角色')}**：{reply}\n"
+    safe_user = redact_ssh_secrets(str(user_text or ""))
+    safe_reply = redact_ssh_secrets(str(reply or ""))
+    block = f"\n### {stamp}\n**你**：{safe_user}\n\n**{character.get('name','角色')}**：{safe_reply}\n"
     with path.open("a", encoding="utf-8") as f:
         f.write(block)
 
@@ -4584,6 +6011,23 @@ def sessions_list() -> list[dict]:
 # HTTP handler
 # ---------------------------------------------------------------------------
 
+class PojiHTTPServer(ThreadingHTTPServer):
+    """HTTP server that stays quiet when browsers cancel keep-alive/HLS requests.
+
+    Switching TV channels or closing a page makes Chromium abort in-flight
+    segment requests; socketserver would otherwise print a long traceback for
+    each one. Real handler exceptions still go through the default logger.
+    """
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def handle_error(self, request, client_address):
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (ConnectionError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "PojiLauncher/1.0"
     protocol_version = "HTTP/1.1"
@@ -4593,17 +6037,83 @@ class Handler(BaseHTTPRequestHandler):
         return
 
     def _send(self, status: int, body: bytes, ctype: str = "application/json; charset=utf-8", extra: dict | None = None):
-        self.send_response(status)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        for k, v in (extra or {}).items():
-            self.send_header(k, v)
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            # The browser closed a page/socket (common when switching TV channels
+            # or closing a widget while a segments response is still in flight).
+            # Nothing useful can be sent to a dead socket; never escalate this to
+            # a noisy 500/traceback response.
+            return
 
     def json(self, status: int, data) -> None:
         self._send(status, json.dumps(data, ensure_ascii=False).encode("utf-8"))
+
+    def _stream_radio(self, url: str) -> None:
+        """Stream an internet radio station through the local server.
+
+        Direct <audio> requests to foreign stations can fail because of browser
+        proxy/mixed-content/certificate policies. Streaming here keeps playback
+        same-origin and works in environments where only the server has internet
+        access. Private/local targets are rejected before and after redirects.
+        """
+        if tv_url_blocked(url):
+            return self._send(403, b"blocked radio url", "text/plain; charset=utf-8")
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "*/*",
+            "Icy-MetaData": "0",
+        }
+        resp = None
+        for attempt in range(2):
+            try:
+                resp = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=14)
+                break
+            except Exception:
+                resp = None
+                if attempt == 0:
+                    time.sleep(0.4)
+        if resp is None:
+            return self._send(502, b"radio stream unavailable", "text/plain; charset=utf-8")
+        try:
+            if tv_url_blocked(resp.geturl()):
+                return self._send(403, b"blocked radio redirect", "text/plain; charset=utf-8")
+            ctype = resp.headers.get("Content-Type") or "audio/mpeg"
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            # Chunked transfer is what Chromium's media loader expects for a
+            # live stream with no Content-Length; a bare "Connection: close"
+            # body stays at readyState=0 forever even though bytes arrive.
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            while True:
+                chunk = resp.read(4096)
+                if not chunk:
+                    break
+                self.wfile.write(f"{len(chunk):X}\r\n".encode("ascii") + chunk + b"\r\n")
+                self.wfile.flush()
+            try:
+                self.wfile.write(b"0\r\n\r\n")
+                self.wfile.flush()
+            except (ConnectionError, OSError):
+                pass
+            self.close_connection = True
+        except (ConnectionError, TimeoutError, OSError):
+            pass
+        finally:
+            try:
+                resp.close()
+            except Exception:
+                pass
 
     def read_json(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -4637,6 +6147,8 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     continue
             return self.json(200, {"ok": True, "deleted": char_id})
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            return
         except Exception as e:
             return self.json(500, {"ok": False, "error": str(e)})
 
@@ -4745,6 +6257,31 @@ class Handler(BaseHTTPRequestHandler):
                     })
                 places = nearby_places(lat, lon, q or "restaurant", 10)
                 return self.json(200, {"ok": True, "places": places})
+            if path == "/api/tv/proxy":
+                target = str((query.get("url") or [""])[0]).strip()
+                if not target:
+                    return self._send(400, b"missing url", "text/plain; charset=utf-8")
+                try:
+                    body, ctype = tv_proxy_fetch(target)
+                    return self._send(200, body, ctype, extra={"Access-Control-Allow-Origin": "*"})
+                except Exception:
+                    return self._send(502, b"tv stream unavailable", "text/plain; charset=utf-8")
+            if path == "/api/radio/stream":
+                target = str((query.get("url") or [""])[0]).strip()
+                if not target.startswith(("http://", "https://")):
+                    return self._send(400, b"invalid radio url", "text/plain; charset=utf-8")
+                return self._stream_radio(target)
+            if path == "/api/radio/search":
+                try:
+                    result = radio_search_stations(
+                        str((query.get("q") or [""])[0])[:80],
+                        str((query.get("country") or [""])[0])[:40],
+                        str((query.get("tag") or [""])[0])[:40],
+                        int((query.get("limit") or ["24"])[0] or 24),
+                    )
+                    return self.json(200, result)
+                except Exception as exc:
+                    return self.json(500, {"ok": False, "error": f"电台搜索失败：{str(exc)[:120]}"})
             if path == "/api/image-proxy":
                 image_url = str((query.get("url") or [""])[0]).strip()
                 referer = str((query.get("ref") or [""])[0]).strip()
@@ -4806,6 +6343,8 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
                 return self._send(200, data, ctype)
             return self._send(404, b"Not found", "text/plain; charset=utf-8")
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            return
         except Exception as e:
             return self.json(500, {"ok": False, "error": str(e)})
 
@@ -4813,6 +6352,13 @@ class Handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         try:
             body = self.read_json()
+            if path == "/api/ssh/connect":
+                return self.json(200, ssh_connect(body if isinstance(body, dict) else {}))
+            if path == "/api/ssh/run":
+                data = body if isinstance(body, dict) else {}
+                return self.json(200, ssh_run(str(data.get("command") or ""), data.get("timeout") or 30))
+            if path == "/api/ssh/disconnect":
+                return self.json(200, ssh_disconnect())
             if path == "/api/settings":
                 settings = save_settings_from_client(body)
                 return self.json(200, {"ok": True, "settings": public_settings(settings)})
@@ -5080,6 +6626,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/touch":
                 return self.handle_chat(body, touch=True)
             return self.json(404, {"ok": False, "error": "Not found"})
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            return
         except Exception as e:
             try:
                 with (DATA_DIR / "errors.log").open("a", encoding="utf-8") as log:
@@ -5280,6 +6828,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             return self.json(500, {"ok": False, "error": str(e)})
         parsed["widget_actions"] = normalize_widget_actions(parsed.get("widget_actions")) if settings.get("behavior", {}).get("character_widget_control", True) else []
+        parsed["widget_actions"] = filter_ssh_action_credentials(parsed.get("widget_actions") or [], "")
         if kind == "video":
             parsed["widget_actions"] = []
         # Proactive turns never change the background. Only an explicit user
@@ -5667,7 +7216,7 @@ class Handler(BaseHTTPRequestHandler):
         elif settings.get("behavior", {}).get("character_widget_control", True):
             model_actions = [] if outfit_request else normalize_widget_actions(parsed.get("widget_actions"))
             explicit_actions = infer_widget_actions(char, message, body, settings) if not touch else []
-            parsed["widget_actions"] = merge_widget_actions(model_actions, explicit_actions)
+            parsed["widget_actions"] = filter_ssh_action_credentials(merge_widget_actions(model_actions, explicit_actions), message)
         else:
             parsed["widget_actions"] = []
         if local_browser_used:
@@ -5790,7 +7339,7 @@ def main():
     if not any(CHAR_DIR.glob("*.json")):
         raise SystemExit("data/characters 下没有角色配置")
     url = f"http://{host}:{port}/"
-    server = ThreadingHTTPServer((host, port), Handler)
+    server = PojiHTTPServer((host, port), Handler)
     if os.environ.get("POJI_NO_BROWSER") != "1":
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     print(f"Poji launcher 正在运行：{url}")

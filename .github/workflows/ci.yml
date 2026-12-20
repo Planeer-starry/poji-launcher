@@ -25,6 +25,10 @@ jobs:
             node --check static/js/app.js
             node --check static/js/advanced.js
             node --check static/js/filters.js
+            node --check static/js/midi.js
+            node --check static/js/tv.js
+            node --check static/js/radio.js
+            node --check static/js/ssh.js
           else
             echo "node not available; skipping JS syntax check"
           fi

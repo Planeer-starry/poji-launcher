@@ -166,6 +166,10 @@ async function init() {
     initAssistWidget();
     try { window.PojiAdvanced?.init?.(); } catch (error) { console.warn('advanced init failed', error); }
     try { window.PojiFilters?.init?.(); } catch (error) { console.warn('filters init failed', error); }
+    try { window.PojiMidi?.init?.(); } catch (error) { console.warn('midi init failed', error); }
+    try { window.PojiTv?.init?.(); } catch (error) { console.warn('tv init failed', error); }
+try { window.PojiRadio?.init?.(); } catch (error) { console.warn('radio init failed', error); }
+try { window.PojiSsh?.init?.(); } catch (error) { console.warn('ssh init failed', error); }
     scheduleIdleTimer();
     setInterval(() => {
       if (document.visibilityState === 'visible' && state.location) {
@@ -355,8 +359,8 @@ function bindStaticEvents() {
 /* -------------------------------------------------------------------------
    Floating widgets
    ------------------------------------------------------------------------- */
-const widgetOpen = { clock: false, audio: false, video: false, browser: false, tictactoe: false, assist: false };
-const widgetMinimized = { clock: false, audio: false, video: false, browser: false, tictactoe: false, assist: false };
+const widgetOpen = { clock: false, audio: false, video: false, browser: false, tictactoe: false, assist: false, midi: false, tv: false, radio: false, ssh: false };
+const widgetMinimized = { clock: false, audio: false, video: false, browser: false, tictactoe: false, assist: false, midi: false, tv: false, radio: false, ssh: false };
 let widgetZ = 32;
 const widgetDefaults = {
   clock: { left: 26, top: 76 },
@@ -365,6 +369,10 @@ const widgetDefaults = {
   browser: { left: 130, top: 82 },
   tictactoe: { left: 470, top: 110 },
   assist: { left: 210, top: 80 },
+  midi: { left: 110, top: 66 },
+  tv: { left: 150, top: 60 },
+  radio: { left: 132, top: 56 },
+  ssh: { left: 140, top: 58 },
 };
 let widgetDrag = null;
 let widgetResize = null;
@@ -448,6 +456,10 @@ function openWidget(name) {
   // Keep the launcher menu open so several widgets can be opened in one go.
   renderWidgetDock();
   if (name === 'clock') updateWidgetClock();
+  if (name === 'midi') { try { window.PojiMidi?.refresh?.(); } catch (_) {} }
+  if (name === 'tv') { try { window.PojiTv?.refresh?.(); } catch (_) {} }
+  if (name === 'radio') { try { window.PojiRadio?.refresh?.(); } catch (_) {} }
+  if (name === 'ssh') { try { window.PojiSsh?.refresh?.(); } catch (_) {} }
 }
 
 function minimizeWidget(name) {
@@ -463,6 +475,10 @@ function minimizeWidget(name) {
 function closeWidget(name) {
   const el = widgetEl(name);
   if (!el) return;
+  if (name === 'midi') { try { window.PojiMidi?.stop?.(); } catch (_) {} }
+  if (name === 'tv') { try { window.PojiTv?.stop?.(); } catch (_) {} }
+  if (name === 'radio') { try { window.PojiRadio?.stop?.(); } catch (_) {} }
+  if (name === 'ssh') { try { window.PojiSsh?.stop?.(); } catch (_) {} }
   el.hidden = true;
   widgetOpen[name] = false;
   widgetMinimized[name] = false;
@@ -480,8 +496,8 @@ function renderWidgetDock() {
   const dock = $('#widgetDock');
   if (!dock) return;
   const names = Object.keys(widgetOpen).filter((name) => widgetOpen[name] && widgetMinimized[name]);
-  const labels = { clock: '闹钟', audio: '音频', video: '视频', browser: '浏览器', tictactoe: '井字棋', assist: '找图' };
-  const icons = { clock: 'clock', audio: 'wave', video: 'camera', browser: 'search', tictactoe: 'grid', assist: 'image' };
+  const labels = { clock: '闹钟', audio: '音频', video: '视频', browser: '浏览器', tictactoe: '井字棋', assist: '找图', midi: 'MIDI', tv: '电视', radio: '电台', ssh: 'SSH' };
+  const icons = { clock: 'clock', audio: 'wave', video: 'camera', browser: 'search', tictactoe: 'grid', assist: 'image', midi: 'music', tv: 'tv', radio: 'radio', ssh: 'terminal' };
   dock.innerHTML = names.map((name) => `<button class="dock-button" type="button" data-widget-restore="${name}"><svg class="icon"><use href="#i-${icons[name]}"/></svg><span>${labels[name]}</span></button>`).join('');
   $$('[data-widget-restore]', dock).forEach((button) => button.addEventListener('click', () => openWidget(button.dataset.widgetRestore)));
 }
@@ -1996,6 +2012,10 @@ function getWidgetState() {
     browser: { query: browserState.query || '' },
     tictactoe: { board: ticState.board.slice(), winner: ticState.winner || '' },
     assist: { topic: state.assist.topic || '', site_type: state.assist.siteType || 'general', count: (state.assist.images || []).length },
+    midi: window.PojiMidi?.getState?.() || { loaded: false },
+    tv: window.PojiTv?.getState?.() || { loaded: false },
+    radio: window.PojiRadio?.getState?.() || { loaded: false },
+    ssh: window.PojiSsh?.getState?.() || { connected: false },
   };
 }
 
@@ -2019,6 +2039,30 @@ function applyWidgetActions(actions) {
     if (widget === 'assist') {
       if (kind === 'close') closeWidget('assist');
       else openWidget('assist');
+      continue;
+    }
+    if (widget === 'midi') {
+      if (kind === 'close') { try { window.PojiMidi?.stop?.(); } catch (_) {} closeWidget('midi'); continue; }
+      openWidget('midi');
+      try { window.PojiMidi?.applyAction?.(action); } catch (error) { console.warn('midi action failed', error); }
+      continue;
+    }
+    if (widget === 'tv') {
+      if (kind === 'close') { try { window.PojiTv?.stop?.(); } catch (_) {} closeWidget('tv'); continue; }
+      openWidget('tv');
+      try { window.PojiTv?.applyAction?.(action); } catch (error) { console.warn('tv action failed', error); }
+      continue;
+    }
+    if (widget === 'radio') {
+      if (kind === 'close') { try { window.PojiRadio?.stop?.(); } catch (_) {} closeWidget('radio'); continue; }
+      openWidget('radio');
+      try { window.PojiRadio?.applyAction?.(action); } catch (error) { console.warn('radio action failed', error); }
+      continue;
+    }
+    if (widget === 'ssh') {
+      if (kind === 'close') { try { window.PojiSsh?.stop?.(); } catch (_) {} closeWidget('ssh'); continue; }
+      openWidget('ssh');
+      try { window.PojiSsh?.applyAction?.(action); } catch (error) { console.warn('ssh action failed', error); }
       continue;
     }
     if (widget === 'audio') {

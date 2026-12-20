@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/css/aero.css?v=20261220b">
 <link rel="stylesheet" href="/css/advanced.css?v=20261220c">
 <link rel="stylesheet" href="/css/filters.css?v=20261220c">
+<link rel="stylesheet" href="/css/widgets.css?v=20261221g">
 </head>
 <body>
 <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -53,6 +54,11 @@
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h4l10-10-4-4L5 15v4Z"/><path d="m13 7 4 4"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c.4-4 3-6 7-6s6.6 2 7 6"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 12c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0 3.2 3 1.6 0"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l10-2v10"/><circle cx="6.8" cy="17" r="2.7"/><circle cx="16.8" cy="14" r="2.7"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="m8.5 20 3.5-3 3.5 3M8 9.5h5M8 12.5h8"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="m7 8 9-4"/><circle cx="8" cy="13.5" r="2"/><path d="M12.5 12h5M12.5 15h4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 10 3 2-3 2M12.5 14H17"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></symbol>
 </svg>
 
 <div class="wallpaper" aria-hidden="true">
@@ -470,6 +476,10 @@
       <button type="button" data-widget-open="browser"><svg class="icon"><use href="#i-search"/></svg><span>Bing 浏览器</span></button>
       <button type="button" data-widget-open="tictactoe"><svg class="icon"><use href="#i-grid"/></svg><span>井字棋</span></button>
       <button type="button" data-widget-open="assist"><svg class="icon"><use href="#i-image"/></svg><span>辅助功能 · 找图</span></button>
+      <button type="button" data-widget-open="midi"><svg class="icon"><use href="#i-music"/></svg><span>MIDI 音乐 · 编曲</span></button>
+      <button type="button" data-widget-open="tv"><svg class="icon"><use href="#i-tv"/></svg><span>世界电视台</span></button>
+      <button type="button" data-widget-open="radio"><svg class="icon"><use href="#i-radio"/></svg><span>世界电台 · 搜索</span></button>
+      <button type="button" data-widget-open="ssh"><svg class="icon"><use href="#i-terminal"/></svg><span>SSH 连接</span></button>
     </div>
     <div class="widget-dock" id="widgetDock"></div>
 
@@ -558,6 +568,163 @@
         </div>
         <div class="ttt-comment" id="tttComment">来一局吧，你先下。</div>
         <div class="ttt-actions"><button type="button" class="soft-button" id="tttResetButton"><svg class="icon"><use href="#i-refresh"/></svg>新一局</button><button type="button" class="soft-button" id="tttFirstButton">让角色先手</button></div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--midi" id="widgetMidi" data-widget="midi" hidden>
+      <header class="widget-titlebar" data-widget-drag="midi"><span class="widget-title">MIDI 音乐 · 编曲</span><span class="widget-actions"><button type="button" data-widget-min="midi" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="midi" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="midi" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body midi-body">
+        <div class="midi-head">
+          <div class="midi-now"><span class="midi-mark"><svg class="icon"><use href="#i-music"/></svg></span><div><strong id="midiTitle">未载入 MIDI</strong><span id="midiMeta">导入 .mid 或让角色编曲</span></div></div>
+          <div class="midi-tools">
+            <input type="file" id="midiFileInput" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+            <button class="soft-button" type="button" id="midiImportButton"><svg class="icon"><use href="#i-import"/></svg>导入 MIDI</button>
+            <button class="soft-button" type="button" id="midiDemoButton"><svg class="icon"><use href="#i-play"/></svg>示例曲</button>
+            <button class="soft-button" type="button" id="midiExportButton"><svg class="icon"><use href="#i-export"/></svg>导出</button>
+          </div>
+        </div>
+        <div class="midi-roll-wrap">
+          <canvas id="midiRoll" hidden></canvas>
+          <div class="midi-empty" id="midiEmpty">导入一个 .mid 文件，或让角色编一段；也可以点“示例曲”先听一段 Citypop。</div>
+        </div>
+        <div class="midi-transport">
+          <button type="button" class="media-play" id="midiPlayButton" aria-label="播放"><svg class="icon"><use href="#i-play"/></svg></button>
+          <button type="button" id="midiStopButton" aria-label="停止" disabled><svg class="icon"><use href="#i-stop"/></svg></button>
+          <input type="range" id="midiSeek" min="0" max="1000" value="0" aria-label="播放进度">
+          <span class="midi-time" id="midiTime">00:00 / 00:00</span>
+          <span class="midi-volume"><svg class="icon"><use href="#i-wave"/></svg><input type="range" id="midiVolume" min="0" max="100" value="70" aria-label="音量"></span>
+          <label class="midi-loop"><input type="checkbox" id="midiLoop"><span>循环</span></label>
+        </div>
+        <div class="midi-tracks" id="midiTracks"><div class="midi-empty">暂无轨道</div></div>
+        <div class="midi-compose">
+          <div class="midi-compose-head"><strong>编曲 / 指令</strong><span>角色能读取上面的 MIDI 摘要并据此编曲；也可以在对话里直接说“编一段…”</span></div>
+          <div class="midi-prompt-row">
+            <input id="midiPromptInput" placeholder="例如：8 小节 citypop，110 BPM，C 大调，用罗兰 JV-1080 和 TR-808">
+            <button class="primary-button" type="button" id="midiPromptButton"><svg class="icon"><use href="#i-send"/></svg>交给角色</button>
+          </div>
+          <div class="midi-quick-row">
+            <label>风格 <select id="midiStyleSelect" aria-label="编曲风格"></select></label>
+            <label>主音色 <select id="midiPresetSelect" aria-label="主音色"></select></label>
+            <button class="soft-button" type="button" id="midiQuickComposeButton"><svg class="icon"><use href="#i-spark"/></svg>本地生成</button>
+            <button class="soft-button" type="button" id="midiAuditionButton"><svg class="icon"><use href="#i-wave"/></svg>试听音色</button>
+          </div>
+          <div class="midi-hint">全部 27 个音色均在本机浏览器内实时合成，不联网、不下载采样（SC-55 / JV-1080 / Juno-106 / D-50 / TR-808 / TB-303 / JC-120 / Jupiter-8 / SH-101 / CR-78 / TR-606 / TR-707，非原厂采样）；共 13 种风格。上次的曲目与音色偏好会保存在本机浏览器。导出的 .mid 使用对应 GM 音色号，可在任意 DAW 继续编辑。</div>
+          <div class="midi-status" id="midiStatus">导入 .mid，或让角色编一段。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--tv" id="widgetTv" data-widget="tv" hidden>
+      <header class="widget-titlebar" data-widget-drag="tv"><span class="widget-title">世界电视台 · World TV</span><span class="widget-actions"><button type="button" data-widget-min="tv" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="tv" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="tv" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body tv-body">
+        <div class="tv-toolbar">
+          <div class="tv-search-row">
+            <input id="tvSearch" placeholder="搜索频道 / 国家，例如 NHK、法国、新闻" aria-label="搜索频道">
+            <select id="tvCountry" aria-label="国家筛选"></select>
+          </div>
+          <div class="tv-nav">
+            <button class="soft-button" type="button" id="tvPrev"><svg class="icon"><use href="#i-prev"/></svg>上一个</button>
+            <button class="soft-button" type="button" id="tvNext"><svg class="icon"><use href="#i-next"/></svg>下一个</button>
+            <button class="soft-button" type="button" id="tvReload"><svg class="icon"><use href="#i-refresh"/></svg>重连</button>
+            <span class="tv-count" id="tvCount"></span>
+          </div>
+        </div>
+        <div class="tv-stage">
+          <video id="tvVideo" controls playsinline preload="metadata" hidden></video>
+          <div class="tv-overlay" id="tvOverlay"><span>选择下方频道，或粘贴自定义直播地址</span></div>
+        </div>
+        <div class="tv-now"><div><strong id="tvNowName">未选择频道</strong><span id="tvNowMeta">从下方选择国家/频道，或粘贴一个 HLS / MP4 地址</span></div><span class="tv-live-pill">LIVE</span></div>
+        <div class="tv-list" id="tvList"><div class="tv-empty">正在加载频道目录…</div></div>
+        <div class="tv-custom"><input id="tvCustomUrl" placeholder="自定义直播地址：HLS (.m3u8) 或 MP4"><button class="soft-button" type="button" id="tvCustomPlay"><svg class="icon"><use href="#i-play"/></svg>播放</button></div>
+        <div class="tv-hint">频道来自公开网络直播源（iptv-org 索引与官方 HLS），已在本机测试可连接；播放通过本机代理转发。直播源可能随时失效、变更或被地区限制；请遵守当地法律与频道条款。</div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--radio" id="widgetRadio" data-widget="radio" hidden>
+      <header class="widget-titlebar" data-widget-drag="radio"><span class="widget-title">世界电台 · World Radio</span><span class="widget-actions"><button type="button" data-widget-min="radio" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="radio" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="radio" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body radio-body">
+        <div class="radio-toolbar">
+          <div class="radio-search-row">
+            <input id="radioSearchInput" placeholder="搜索电台名 / 国家 / 类型，例如 BBC、日本、爵士" aria-label="搜索电台" autocomplete="off">
+            <button class="primary-button" type="button" id="radioSearchButton"><svg class="icon"><use href="#i-search"/></svg>搜索</button>
+            <button class="soft-button" type="button" id="radioFeaturedButton"><svg class="icon"><use href="#i-spark"/></svg>精选</button>
+          </div>
+          <div class="radio-filter-row">
+            <select id="radioCountry" aria-label="国家或地区筛选"><option value="">全部国家 / 地区</option></select>
+            <select id="radioTag" aria-label="电台类型筛选"><option value="">全部类型</option></select>
+          </div>
+          <div class="radio-tag-chips" id="radioTagChips"></div>
+        </div>
+        <div class="radio-stage" id="radioStage">
+          <div class="radio-now">
+            <span class="radio-art" id="radioNowFlag">📻</span>
+            <div class="radio-now-text">
+              <div class="radio-now-top"><span class="radio-live-pill" id="radioLivePill">RADIO</span><span class="radio-status" id="radioStatus">正在准备电台…</span></div>
+              <strong id="radioNowName">未选择电台</strong>
+              <span id="radioNowMeta">搜索全球电台，或从下方本地精选开始</span>
+            </div>
+          </div>
+          <div class="radio-controls">
+            <button type="button" class="radio-step" id="radioPrevButton" aria-label="上一个电台"><svg class="icon"><use href="#i-prev"/></svg></button>
+            <button type="button" class="media-play" id="radioPlayButton" aria-label="播放"><svg class="icon"><use href="#i-play"/></svg></button>
+            <button type="button" class="radio-step" id="radioNextButton" aria-label="下一个电台"><svg class="icon"><use href="#i-next"/></svg></button>
+            <button type="button" class="soft-button" id="radioRetryButton"><svg class="icon"><use href="#i-refresh"/></svg>重连</button>
+            <span class="radio-volume"><svg class="icon"><use href="#i-wave"/></svg><input type="range" id="radioVolume" min="0" max="100" value="85" aria-label="音量"></span>
+            <span class="radio-count" id="radioCount"></span>
+          </div>
+          <div class="radio-overlay" id="radioOverlay"><div class="radio-overlay-card"><strong>世界电台</strong><span>搜索你喜欢的电台，或从下方精选开始</span></div></div>
+          <audio id="radioAudio" preload="none" hidden></audio>
+        </div>
+        <div class="radio-result-note" id="radioResultNote"></div>
+        <div class="radio-list" id="radioList"><div class="radio-empty">正在加载电台目录…</div></div>
+        <div class="radio-hint" id="radioHint">音频通过本机 /api/radio/stream 流式代理播放（MP3/AAC 使用 MSE，必要时回退原生 audio）；本地精选 18 台，在线搜索来自 Radio Browser 公共目录。直播源可能因地区、网络或电台下线而失效；版权归各广播机构，请遵守当地法律与电台条款。</div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--ssh" id="widgetSsh" data-widget="ssh" hidden>
+      <header class="widget-titlebar" data-widget-drag="ssh"><span class="widget-title">SSH 连接 · Terminal</span><span class="widget-actions"><button type="button" data-widget-min="ssh" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="ssh" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="ssh" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body ssh-body">
+        <div class="ssh-form" id="sshForm">
+          <div class="ssh-form-row">
+            <label class="ssh-field ssh-field--host"><span>主机</span><input id="sshHost" placeholder="192.168.1.10 / host / user@host" autocomplete="off" spellcheck="false"></label>
+            <label class="ssh-field ssh-field--port"><span>端口</span><input id="sshPort" type="number" min="1" max="65535" value="22" autocomplete="off"></label>
+            <label class="ssh-field ssh-field--user"><span>用户名</span><input id="sshUser" value="root" placeholder="root" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="ssh-form-row">
+            <label class="ssh-field ssh-field--auth"><span>认证</span>
+              <select id="sshAuth">
+                <option value="agent">SSH Agent / 默认密钥（推荐）</option>
+                <option value="password">密码</option>
+                <option value="key">粘贴 / 上传私钥</option>
+              </select>
+            </label>
+            <label class="ssh-field ssh-field--password" id="sshPasswordRow" hidden><span>密码</span><input id="sshPassword" type="password" autocomplete="off" placeholder="仅本次连接使用，不保存"></label>
+            <label class="ssh-field ssh-field--password" id="sshPassphraseRow" hidden><span>私钥口令（可选）</span><input id="sshPassphrase" type="password" autocomplete="off" placeholder="仅本次连接使用"></label>
+            <label class="ssh-autotrust"><input type="checkbox" id="sshAutoTrust" checked><span>首次连接自动信任主机密钥</span></label>
+          </div>
+          <div class="ssh-key-row" id="sshKeyRow" hidden>
+            <textarea id="sshKeyText" spellcheck="false" placeholder="粘贴 OpenSSH/PEM 私钥（-----BEGIN OPENSSH PRIVATE KEY----- / -----BEGIN RSA PRIVATE KEY-----）；不支持 PuTTY .ppk"></textarea>
+            <div class="ssh-key-tools"><input type="file" id="sshKeyFile" accept=".pem,.key,.txt" hidden><button class="soft-button" type="button" id="sshKeyFileButton"><svg class="icon"><use href="#i-import"/></svg>选择私钥文件</button><span>私钥/口令只用于本次连接，不保存、不写入日志</span></div>
+          </div>
+          <div class="ssh-actions-row">
+            <button class="primary-button" type="button" id="sshConnectButton"><svg class="icon"><use href="#i-terminal"/></svg>连接</button>
+            <button class="soft-button" type="button" id="sshDisconnectButton" disabled><svg class="icon"><use href="#i-stop"/></svg>断开</button>
+            <span class="ssh-status" id="sshStatus">未连接</span>
+            <span class="ssh-info" id="sshInfoLine"></span>
+          </div>
+          <div class="ssh-trust-row" id="sshTrustRow" hidden><span id="sshTrustText"></span><button class="soft-button" type="button" id="sshTrustButton"><svg class="icon"><use href="#i-check"/></svg>信任主机并连接</button></div>
+          <div class="ssh-error" id="sshError" hidden></div>
+          <div class="ssh-security-note">首次连接会记录主机指纹到本机 <code>data/ssh_known_hosts.json</code>，之后指纹变化会中止连接。关闭窗口或刷新页面会自动断开。角色可用本机 Agent/默认密钥连接；如果你在对话里明确提供密码/私钥，角色也能用它们登录，但**该消息会发送给你配置的 AI 模型服务商**；凭据不会进入小组件状态或系统提示块，会话/故事落盘时会自动打码，连接成功后输入框清空。更推荐在小组件里手动连接，再用对话让角色执行指令。</div>
+        </div>
+        <div class="ssh-terminal" id="sshTerminal" aria-live="polite"></div>
+        <div class="ssh-cmd-row">
+          <span class="ssh-prompt" id="sshPromptLabel">$</span>
+          <input id="sshCommandInput" placeholder="连接后输入命令，例如 uname -a；Enter 执行" autocomplete="off" spellcheck="false" disabled>
+          <button class="primary-button" type="button" id="sshRunButton" disabled><svg class="icon"><use href="#i-play"/></svg>执行</button>
+          <button class="soft-button" type="button" id="sshClearButton"><svg class="icon"><use href="#i-close"/></svg>清屏</button>
+        </div>
+        <div class="ssh-quick-row" id="sshQuickCommands"><span>快捷命令</span><button type="button" data-ssh-quick="uname -a">uname -a</button><button type="button" data-ssh-quick="whoami">whoami</button><button type="button" data-ssh-quick="pwd &amp;&amp; ls -la">pwd &amp;&amp; ls -la</button><button type="button" data-ssh-quick="df -h">df -h</button><button type="button" data-ssh-quick="free -h">free -h</button><button type="button" data-ssh-quick="uptime">uptime</button><button type="button" data-ssh-quick="ps aux">ps aux</button></div>
+        <div class="ssh-hint">每条命令在独立 shell 中执行（cd 请写成 <code>cd /path &amp;&amp; command</code>）；需要交互式程序（vim、top、sudo 密码提示）时请使用本机终端。SSH 需要 Python 包 <code>paramiko</code>（运行 <code>pip install -r requirements.txt</code>）；输出上限 512KB、命令超时 45 秒。请只连接你信任的服务器。</div>
       </div>
     </section>
   </div>
@@ -773,8 +940,13 @@
 <input type="file" id="narrativeInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 <input type="file" id="rulesInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 
-<script src="/js/app.js?v=20261220h"></script>
+<script src="/js/app.js?v=20261221c"></script>
 <script src="/js/advanced.js?v=20261220e"></script>
 <script src="/js/filters.js?v=20261220b"></script>
+<script src="/js/vendor/hls.min.js"></script>
+<script src="/js/midi.js?v=20261221e"></script>
+<script src="/js/tv.js?v=20261221b"></script>
+<script src="/js/radio.js?v=20261221d"></script>
+<script src="/js/ssh.js?v=20261221c"></script>
 </body>
 </html>
