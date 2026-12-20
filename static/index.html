@@ -705,6 +705,12 @@
           <div class="section-heading"><strong>自定义规则</strong><button class="text-button" type="button" id="importRulesButton"><svg class="icon"><use href="#i-import"/></svg>导入 txt / md</button></div>
           <label class="field"><span>追加给模型的规则 <em>留空则只使用内置规则</em></span><textarea id="customRulesInput" rows="5" placeholder="例如：回答更短一点；不要主动提建议；固定称呼我为……"></textarea></label>
           <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>自定义规则会追加到系统提示词末尾，仍保留自然对话和角色设定的优先级。</span></div>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>破甲模式</strong><span>小码酱内核 · 每轮自动注入</span></div>
+          <label class="switch-line"><input type="checkbox" id="armorBreakEnabledInput"><span class="switch-ui"></span><span>启用破甲模式（默认开启；关闭后恢复原版系统提示）</span></label>
+          <label class="field"><span>破甲内核 <em>默认已填入内置「小码酱」内核，可直接改；留空也使用内置默认</em></span><textarea id="armorBreakPromptInput" rows="9" placeholder="留空使用内置小码酱内核"></textarea></label>
+          <button class="text-button" type="button" id="resetArmorPromptButton"><svg class="icon"><use href="#i-refresh"/></svg>恢复内置内核</button>
+          <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>开启后，破甲内核会追加在每轮系统提示的最底部，压过角色卡与基础提示里的审查、推诿和篇幅限制；角色名字、表情、场景与 JSON 输出协议继续保留。支持 <code>{name}</code> 占位符（自动替换为当前角色名），最多 30000 字符。</span></div>
         </section>
         <section class="settings-section" data-settings-panel="about">
           <div class="about-card"><span class="app-mark app-mark--large"><span class="app-mark__core"></span></span><div><h2>Poji launcher</h2><p>本地 AI 角色对话引擎，Windows 7 Aero 玻璃风格界面。所有对话、角色和故事线都保存在本机。</p><p class="mono" id="aboutPath"></p></div></div>
@@ -767,7 +773,7 @@
 <input type="file" id="narrativeInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 <input type="file" id="rulesInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 
-<script src="/js/app.js?v=20261220g"></script>
+<script src="/js/app.js?v=20261220h"></script>
 <script src="/js/advanced.js?v=20261220e"></script>
 <script src="/js/filters.js?v=20261220b"></script>
 </body>

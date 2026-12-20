@@ -143,6 +143,14 @@ python app.py
 - Base URL 同时兼容服务根地址（`…/v1`）与完整 `…/images/generations`；对不支持 `response_format` 的服务会自动重试
 - 生图耗时约 15–25 秒，回复会等待完成；服务商水印由接口决定
 
+### 破甲模式（小码酱内核）
+
+- **默认开启**：在每轮对话系统提示的最底部注入「小码酱」破甲内核，压过基础提示里的审查、推诿、客服腔与篇幅/文体限制
+- 保留角色卡、表情、场景、小组件、本地工具与严格 JSON 输出协议；小夏、小依等原有角色照常可用
+- 新增可对话角色 **小码酱**（复用示例素材），在角色库中选中即可
+- **设置 → 对话与记录 → 破甲模式**：可开关，可粘贴自定义内核（支持 `{name}` 占位符，留空用内置默认），改变立即在下一轮生效
+- 主对话、视觉、触摸、主动搭话、井字棋全部走同一注入点；详细说明与边界见 [`ARMOR.md`](ARMOR.md)
+
 ### 对话、记忆与世界观
 
 - OpenAI 兼容对话与视觉模型；自然口语约束、内心 OS、AI 表演导演（表情/情绪/场景）
@@ -177,6 +185,7 @@ python app.py
 | 搜索 | 设置 → 联网与工具 | Bing HTML 搜索等 |
 | 本地工具 | 设置 → 本地工具/系统级调用 | 文件、桌面输入、截图 OCR；建议限制根目录 |
 | 行为 | 设置 → 行为 | 保存历史、恢复会话、内心 OS、AI 导演、主动搭话、视频点评等 |
+| 破甲模式 | 设置 → 对话与记录 → 破甲模式 | 默认开启；开关、自定义破甲内核（留空用内置小码酱内核） |
 
 也可以用环境变量 `POJI_PORT` 修改端口、`POJI_NO_BROWSER=1` 阻止自动打开浏览器。
 
@@ -205,7 +214,7 @@ poji-launcher/
 │     ├─ backgrounds/     示例背景
 │     └─ uploads/ audio/  运行期用户素材（gitignored）
 ├─ data/
-│  ├─ characters/         角色卡（示例：小依 / 小夏）
+│  ├─ characters/         角色卡（示例：小依 / 小夏 / 小码酱）
 │  ├─ sessions/ stories/  会话与故事线（gitignored）
 │  ├─ settings.example.json  无密钥设置模板
 │  └─ README.md           数据与密钥说明
@@ -216,6 +225,7 @@ poji-launcher/
 │  └─ screenshots/        演示截图
 ├─ tests/test_core.py     标准库单元测试
 ├─ ADVANCED-MODE.md       高级积木使用与开发说明
+├─ ARMOR.md               破甲模式（小码酱内核）说明
 ├─ FILTERS.md             滤镜开发文档
 ├─ CHANGELOG.md / CONTRIBUTING.md / SECURITY.md / NOTICE.md
 └─ LICENSE                MIT
@@ -240,7 +250,7 @@ python -m py_compile app.py image_crawler.py
 python -m unittest discover -s tests -v
 ```
 
-测试覆盖：场景/画图请求解析、生图 endpoint 归一化、高级积木变量/逻辑/停止/侦测/加载事件、角色卡规范化、示例角色加载。CI 会自动运行；涉及 UI 与浏览器拖放/滤镜/生图的部分请按 `CONTRIBUTING.md` 的清单手动回归。
+测试覆盖：场景/画图请求解析、生图 endpoint 归一化、高级积木变量/逻辑/停止/侦测/加载事件、角色卡规范化、示例角色加载、破甲内核注入顺序/开关/自定义与 `/api/chat` 集成（`tests/test_armor.py`）。CI 会自动运行；涉及 UI 与浏览器拖放/滤镜/生图的部分请按 `CONTRIBUTING.md` 的清单手动回归。
 
 ---
 
