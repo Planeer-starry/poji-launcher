@@ -1,0 +1,83 @@
+{
+  "models": {
+    "chat": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "api_key": "",
+      "model": "deepseek-flash",
+      "temperature": 0.85,
+      "max_tokens": 800
+    },
+    "vision": {
+      "base_url": "https://api.deepseek.com",
+      "api_key": "",
+      "model": "deepseek-flash",
+      "max_tokens": 700
+    }
+  },
+  "search": {
+    "provider": "bing",
+    "api_key": "",
+    "endpoint": "",
+    "max_results": 5
+  },
+  "imagegen": {
+    "enabled": false,
+    "character_enabled": true,
+    "base_url": "",
+    "api_key": "",
+    "model": "gpt-image-1"
+  },
+  "crawler": {
+    "enabled": false,
+    "license_filter": true,
+    "auto_scene": true
+  },
+  "map": {
+    "tencent_key": "",
+    "weather_key": "",
+    "weather_host": "devapi.qweather.com",
+    "default_lat": 30.5833,
+    "default_lon": 114.2667,
+    "default_city": "武汉",
+    "auto_locate": true,
+    "manual_location": null
+  },
+  "behavior": {
+    "save_history": true,
+    "resume_last": true,
+    "show_inner_os": true,
+    "web_search": false,
+    "search_scope": "只搜索与当前话题直接相关的中文信息，优先近一年的内容。",
+    "typing_speed": 18,
+    "max_history": 24,
+    "memory_mode": "dialogue",
+    "custom_rules": "",
+    "ai_director": true,
+    "idle_chat_enabled": true,
+    "idle_chat_seconds": 100,
+    "audio_comment_enabled": true,
+    "video_comment_enabled": true,
+    "video_comment_seconds": 75,
+    "system_control_enabled": true,
+    "character_widget_control": true,
+    "strict_intent_mode": true
+  },
+  "time": {
+    "mode": "system",
+    "utc_offset": 8
+  },
+  "user": {
+    "name": "你"
+  },
+  "ui": {
+    "accent": "blue",
+    "reduce_motion": false
+  },
+  "local_tools": {
+    "enabled": true,
+    "root": "C:\\Users\\XIAO9",
+    "desktop": true,
+    "allow_any_path": true
+  }
+}

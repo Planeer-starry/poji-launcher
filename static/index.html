@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dcecf3">
+  <title>Poji launcher · AI 角色对话引擎</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/css/aero.css?v=20261220b">
+<link rel="stylesheet" href="/css/advanced.css?v=20261220c">
+<link rel="stylesheet" href="/css/filters.css?v=20261220c">
+</head>
+<body>
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8l-4.2 3.1a.6.6 0 0 1-1-.5v-2.6H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z"/><path d="M7.5 9.5h9M7.5 12.5h6"/></symbol>
+  <symbol id="i-character" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.4-4 3.1-6 6.5-6s6.1 2 6.5 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5Z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17M9 8h4.5"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m4 6 5-2 6 2 5-2v14l-5 2-6-2-5 2V6Z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.4 3h-4.8l-.4 3.1a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 3.1h4.8l.4-3.1a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .1-1Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 11 16-7-6 16-3.2-6.8L4 11Z"/><path d="m10.8 13.2 4-4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9" r="1.4"/><path d="m5 17 4.5-4 3.5 3 2-2 4 4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 9.5 4.2 4.2 0 0 0 7 18Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 6.5 4.2 4.2 0 0 0 7 15Z"/><path d="m8 18-1 2M12 18l-1 2M16 18l-1 2"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M4 8h10a2.5 2.5 0 1 0-2.5-2.5M4 12h14a2.5 2.5 0 1 1-2.5 2.5M4 16h8a2 2 0 1 1-2 2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.2-2h7.6L17 8h3v11H4V8Z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 16V5m0 0 4 4m-4-4L8 9M5 19h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8a7 7 0 1 0 1 5M19 4v4h-4"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.7 9l5.3 1.8-5.3 1.9L12 18l-1.7-5.3L5 10.8 10.3 9 12 3.5Z"/><path d="M18.5 15.5 19.4 18l2.1.9-2.1.8-.9 2.3-.8-2.3-2.2-.8 2.2-.9.8-2.5Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+  <symbol id="i-location" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3.5 12s3.2-5 8.5-5 8.5 5 8.5 5-3.2 5-8.5 5-8.5-5-8.5-5Z"/><circle cx="12" cy="12" r="2.2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h4l10-10-4-4L5 15v4Z"/><path d="m13 7 4 4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20c.4-4 3-6 7-6s6.6 2 7 6"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 12c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0 3.2 3 1.6 0"/></symbol>
+</svg>
+
+<div class="wallpaper" aria-hidden="true">
+  <span class="wallpaper-orb wallpaper-orb--one"></span>
+  <span class="wallpaper-orb wallpaper-orb--two"></span>
+  <span class="wallpaper-orb wallpaper-orb--three"></span>
+  <span class="wallpaper-grain"></span>
+</div>
+
+<div class="app-window" id="appWindow">
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <span class="app-mark"><span class="app-mark__core"></span></span>
+      <span class="app-name">Poji launcher</span>
+      <span class="app-caption">AI 角色对话引擎</span>
+    </div>
+    <div class="titlebar-right">
+      <span class="titlebar-status"><span class="status-light"></span>本地运行</span>
+      <div class="window-controls">
+        <button class="window-control" type="button" data-window-action="min" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button>
+        <button class="window-control" type="button" data-window-action="max" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button>
+        <button class="window-control window-control--close" type="button" data-window-action="close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="window-body">
+    <aside class="nav-rail">
+      <div class="rail-head">
+        <span class="rail-logo">PJ</span>
+        <span class="rail-version">LOCAL</span>
+      </div>
+      <nav class="rail-nav" aria-label="主导航">
+        <button class="rail-item is-active" type="button" data-page="chat"><svg class="icon"><use href="#i-chat"/></svg><span>对话</span></button>
+        <button class="rail-item" type="button" data-page="character"><svg class="icon"><use href="#i-character"/></svg><span>角色</span></button>
+        <button class="rail-item" type="button" data-page="advanced"><svg class="icon"><use href="#i-spark"/></svg><span>高级</span></button>
+        <button class="rail-item" type="button" data-page="memory"><svg class="icon"><use href="#i-book"/></svg><span>记忆</span></button>
+        <button class="rail-item" type="button" data-page="map"><svg class="icon"><use href="#i-map"/></svg><span>地点</span></button>
+        <button class="rail-item" type="button" data-page="gallery"><svg class="icon"><use href="#i-image"/></svg><span>图库</span></button>
+      </nav>
+      <div class="rail-foot">
+        <button class="rail-item" type="button" id="settingsButton"><svg class="icon"><use href="#i-settings"/></svg><span>设置</span></button>
+        <span class="rail-note">仅保存在本机</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Poji launcher</span><span class="breadcrumb-sep">/</span><strong id="pageLabel">对话</strong></div>
+        <div class="topbar-actions">
+          <label class="select-wrap select-wrap--character">
+            <svg class="icon"><use href="#i-character"/></svg>
+            <select id="characterSelect" aria-label="切换角色"></select>
+          </label>
+          <span class="status-pill" id="modelBadge"><span class="status-light"></span>正在连接</span>
+          <span class="clock" id="clock"><svg class="icon"><use href="#i-clock"/></svg><span id="clockText">--:--</span></span>
+          <button class="filter-trigger" type="button" id="filterButton" aria-label="滤镜模式" title="滤镜模式：CRT / 老胶卷 / VCD / 现代滤镜"><svg class="icon"><use href="#i-spark"/></svg><span>滤镜</span><i class="filter-active-dot" id="filterActiveDot" hidden></i></button>
+          <button class="icon-button" type="button" id="widgetLauncherButton" aria-label="小组件" title="小组件"><svg class="icon"><use href="#i-grid"/></svg></button>
+          <button class="icon-button" type="button" id="topSettingsButton" aria-label="设置"><svg class="icon"><use href="#i-settings"/></svg></button>
+        </div>
+      </header>
+
+      <div class="page-stack">
+        <section class="page page--chat is-active" data-page-panel="chat">
+          <div class="chat-layout">
+            <div class="stage-column">
+              <div class="stage-frame">
+                <div class="stage" id="stage">
+                  <div class="stage-bg" id="stageBg"></div>
+                  <div class="stage-ambient"></div>
+                  <div class="stage-top">
+                    <span class="scene-chip"><svg class="icon"><use href="#i-map"/></svg><span id="sceneName">窗边房间</span></span>
+                    <span class="scene-chip scene-chip--quiet"><svg class="icon"><use href="#i-heart"/></svg><span id="emotionName">平静</span></span>
+                    <button class="scene-chip scene-chip--quiet touch-edit-done" type="button" id="touchEditDone" hidden>完成触摸区编辑</button>
+                  </div>
+                  <div class="character-layer" id="characterLayer">
+                    <span class="dual-name-tag" id="dualNameTagA" hidden></span>
+                    <img id="characterImage" alt="角色立绘" draggable="false">
+                  </div>
+                  <div class="character-layer character-layer--other" id="characterLayerB" hidden>
+                    <span class="dual-name-tag" id="dualNameTagB" hidden></span>
+                    <img id="characterImageB" alt="另一角色立绘" draggable="false">
+                  </div>
+                  <div class="dual-size-panel" id="dualSizePanel" hidden>
+                    <div class="dual-size-panel__head"><strong>角色大小</strong><span>滚轮也可缩放</span></div>
+                    <label><span class="dual-size-name" id="dualSizeNameA">A · 角色</span><input type="range" id="dualScaleA" min="40" max="160" step="1" value="80" aria-label="角色 A 大小"><output id="dualScaleAValue">80%</output></label>
+                    <label><span class="dual-size-name" id="dualSizeNameB">B · 角色</span><input type="range" id="dualScaleB" min="40" max="160" step="1" value="80" aria-label="角色 B 大小"><output id="dualScaleBValue">80%</output></label>
+                  </div>
+                  <div class="touch-zones" id="touchZones"></div>
+                  <div class="stage-credit" id="stageCaption">小依 · 住在海风里的女孩</div>
+                  <div class="dialogue-panel">
+                    <div class="dialogue-head">
+                      <div class="nameplate">
+                        <span class="nameplate-name" id="dialogueName">小依</span>
+                        <span class="nameplate-dot"></span>
+                        <span class="nameplate-emotion" id="dialogueEmotion">平静</span>
+                      </div>
+                      <div class="dialogue-tools">
+                        <button class="ghost-button" type="button" id="backlogButton"><svg class="icon"><use href="#i-book"/></svg>记录</button>
+                        <button class="ghost-button" type="button" id="innerOsButton"><svg class="icon"><use href="#i-eye"/></svg>内心</button>
+                        <button class="ghost-button" type="button" id="dialogueStyleButton" title="对话框显示设置"><svg class="icon"><use href="#i-edit"/></svg>显示</button>
+                      </div>
+                    </div>
+                    <div class="dialogue-display-panel" id="dialogueDisplayPanel" hidden>
+                      <label class="dialogue-opacity-line"><span>背景不透明度</span><input type="range" id="dialogueOpacityInput" min="15" max="100" step="1" value="85"></label>
+                      <button class="ghost-button" type="button" id="hideDialogueButton"><svg class="icon"><use href="#i-eye"/></svg>隐藏对话框</button>
+                    </div>
+                    <p class="dialogue-text" id="dialogueText">正在准备今天的房间……</p>
+                    <div class="inner-os" id="innerOsBox" hidden><span class="inner-os__label">内心 OS</span><p id="innerOsText"></p></div>
+                    <div class="dialogue-foot">
+                      <span id="dialogueTime">刚刚</span>
+                      <span class="typing-state" id="typingState"></span>
+                    </div>
+                    <div class="local-action-result" id="localActionResult" hidden></div>
+                  </div>
+                  <button class="show-dialogue-button" type="button" id="showDialogueButton" hidden><svg class="icon"><use href="#i-eye"/></svg>显示对话框</button>
+                </div>
+              </div>
+
+              <div class="touch-bar" id="touchBar" aria-label="触摸反馈"></div>
+
+              <div class="composer">
+                <div class="composer-target" id="composerTarget" hidden>
+                  <span class="composer-target__label"><svg class="icon"><use href="#i-user"/></svg>对话对象</span>
+                  <select id="chatTargetSelect" aria-label="选择对话对象">
+                    <option value="" disabled selected>请先选择对话对象</option>
+                  </select>
+                  <span class="composer-target__hint" id="composerTargetHint">双角色同屏中，发送前必须先选定对话对象</span>
+                  <span class="composer-target__vis" id="composerVisibility">
+                    <button type="button" id="chatVisA" title="显示 / 隐藏角色 A">隐藏 A</button>
+                    <button type="button" id="chatVisB" title="显示 / 隐藏角色 B">隐藏 B</button>
+                  </span>
+                </div>
+                <div class="composer-main">
+                  <button class="composer-tool" type="button" id="attachButton" aria-label="添加图片"><svg class="icon"><use href="#i-image"/></svg></button>
+                  <button class="composer-tool" type="button" id="searchButton" aria-label="联网搜索；用 ###关键词### 限定搜索词" title="联网搜索；用 ###关键词### 限定搜索词"><svg class="icon"><use href="#i-search"/></svg><span class="tool-label">联网</span></button>
+                  <textarea id="composerInput" rows="1" placeholder="和小依说点什么……  Enter 发送，Shift + Enter 换行"></textarea>
+                  <button class="send-button" type="button" id="sendButton" aria-label="发送"><svg class="icon"><use href="#i-send"/></svg></button>
+                </div>
+                <div class="composer-sub">
+                  <span id="composerHint">对话会保存在本机 JSON 中 · 搜索可用 ###关键词### 限定</span>
+                  <span class="composer-status"><span class="status-light"></span><span id="composerModel">DeepSeek</span></span>
+                </div>
+                <div class="attachment" id="attachment" hidden><img id="attachmentPreview" alt="待发送图片"><div><strong id="attachmentName">图片</strong><span>将和文字一起发送</span></div><button type="button" id="attachmentRemove" aria-label="移除图片"><svg class="icon"><use href="#i-close"/></svg></button></div>
+              </div>
+            </div>
+
+            <aside class="inspector">
+              <article class="glass-card character-card">
+                <div class="character-card__top">
+                  <div class="character-thumb"><img id="inspectorAvatar" alt=""></div>
+                  <div class="character-card__title"><strong id="inspectorName">小依</strong><span id="inspectorSubtitle">住在海风里的女孩</span></div>
+                  <button class="icon-button icon-button--bare" type="button" id="editCharacterButton" aria-label="编辑角色"><svg class="icon"><use href="#i-edit"/></svg></button>
+                </div>
+                <p class="character-card__identity" id="inspectorIdentity"></p>
+                <label class="inspector-outfit"><span>服装</span><select id="outfitSelect" aria-label="当前服装"></select></label>
+                <div class="character-card__actions">
+                  <button class="soft-button" type="button" id="characterLibraryButton"><svg class="icon"><use href="#i-user"/></svg>角色库</button>
+                  <button class="soft-button" type="button" id="addCharacterButton"><svg class="icon"><use href="#i-plus"/></svg>新角色</button>
+                </div>
+              </article>
+
+              <article class="glass-card mood-card">
+                <div class="card-head"><span class="card-title"><svg class="icon"><use href="#i-heart"/></svg>情绪</span><span class="card-badge" id="moodBadge">平静</span></div>
+                <div class="mood-scale"><span>低</span><div class="mood-track"><div class="mood-fill" id="moodFill" style="width:50%"></div></div><span>高</span></div>
+                <div class="mood-meta"><span>当前表情</span><strong id="expressionLabel">平静</strong></div>
+              </article>
+
+              <article class="glass-card scene-card">
+                <div class="card-head"><span class="card-title"><svg class="icon"><use href="#i-map"/></svg>场景</span><button class="text-button" type="button" id="positionEditButton" title="拖动角色调整位置；双角色时可用滚轮或右上角滑块调整角色大小">调整位置</button></div>
+                <label class="field field--compact"><span>背景</span><select id="sceneSelect"></select></label>
+                <div class="scene-note" id="sceneNote">AI 会根据对话自动切换场景，也可以在这里手动选择。</div>
+              </article>
+
+              <article class="glass-card place-card">
+                <div class="card-head"><span class="card-title"><svg class="icon"><use href="#i-pin"/></svg>此刻地点</span><div class="toolbar-actions"><button class="text-button" type="button" id="refreshPlaceButton">刷新</button><button class="text-button" type="button" id="locateButton">定位</button></div></div>
+                <div class="map-thumb" id="mapThumb"><div id="tileMapThumb" class="tile-map"></div><div class="map-art map-art--small" aria-hidden="true"><svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="mapWaterA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ebed"/><stop offset="1" stop-color="#c3dde2"/></linearGradient></defs><rect width="640" height="360" fill="#e9f2ef"/><path d="M0 58 C110 34 205 80 305 55 C410 28 510 48 640 20 L640 0 L0 0Z" fill="#d9eadb"/><path d="M410 -10 C360 65 450 105 400 180 C350 260 430 300 390 370 L640 370 L640 -10Z" fill="url(#mapWaterA)" opacity=".9"/><g fill="none" stroke="#ffffff" stroke-linecap="round"><path d="M-20 255 C110 235 210 270 330 235 C440 202 530 220 660 190" stroke-width="18"/><path d="M100 -10 C130 80 175 110 160 200 C148 270 190 310 175 370" stroke-width="13"/><path d="M-20 130 C90 120 150 140 250 125 C370 105 470 125 660 95" stroke-width="9"/></g><g fill="none" stroke="#d3e1de" stroke-width="2" opacity=".9"><path d="M-20 205 C120 190 220 210 340 185 C470 158 540 178 660 150"/><path d="M55 10 C65 110 80 200 60 360"/><path d="M260 -10 C275 100 250 180 270 370"/><path d="M520 -10 C490 100 520 210 480 370"/><path d="M0 305 C120 280 250 320 390 290 C500 267 580 285 660 275"/></g><g fill="#b7d3bd" opacity=".85"><circle cx="90" cy="95" r="7"/><circle cx="108" cy="86" r="5"/><circle cx="76" cy="108" r="5"/><circle cx="520" cy="235" r="8"/><circle cx="542" cy="250" r="5"/></g><g><circle cx="330" cy="184" r="24" fill="#f6fbfd" opacity=".9"/><circle cx="330" cy="184" r="12" fill="#4b96b8"/><circle cx="330" cy="184" r="5" fill="#fff"/></g></svg></div><img id="mapImage" alt="位置地图" hidden></div>
+                <div class="place-line"><strong id="mapAddress">还没有定位</strong><span id="mapPoi">允许定位后显示附近地点</span></div>
+                <div class="weather-line" id="weatherLine"><svg class="icon"><use href="#i-cloud"/></svg><span id="weatherText">天气待获取</span></div>
+              </article>
+
+              <article class="glass-card story-card">
+                <div class="card-head"><span class="card-title"><svg class="icon"><use href="#i-book"/></svg>故事线</span><button class="text-button" type="button" data-page-jump="memory">查看</button></div>
+                <p id="storyPreview">还没有写下故事。</p>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page page--character" data-page-panel="character">
+          <div class="page-header">
+            <div><p class="eyebrow">CHARACTER STUDIO</p><h1>角色工作台</h1><p>身份卡、灵魂、表情、场景和触摸反馈，都保存在本机。</p></div>
+            <div class="page-header__actions">
+              <button class="soft-button" type="button" id="importCharacterButton"><svg class="icon"><use href="#i-import"/></svg>导入角色包</button>
+              <button class="soft-button soft-button--danger" type="button" id="deleteCharacterButton"><svg class="icon"><use href="#i-trash"/></svg>删除角色</button>
+              <button class="primary-button" type="button" id="saveCharacterButton"><svg class="icon"><use href="#i-check"/></svg>保存角色</button>
+            </div>
+          </div>
+          <div class="editor-layout">
+            <aside class="glass-card library-panel">
+              <div class="card-head"><span class="card-title">角色库</span><span class="card-badge" id="characterCount">0</span></div>
+              <div class="character-list" id="characterList"></div>
+              <button class="wide-button" type="button" id="newCharacterButton"><svg class="icon"><use href="#i-plus"/></svg>新建空白角色</button>
+              <p class="hint">导入格式为 `.poji.json` 的完整角色包。</p>
+            </aside>
+            <div class="glass-card editor-panel">
+              <div class="editor-titlebar">
+                <div class="editor-title-fields">
+                  <input id="charNameInput" class="title-field" maxlength="30" placeholder="角色名字" aria-label="角色名字">
+                  <input id="charSubtitleInput" class="subtitle-field" maxlength="60" placeholder="一句短介绍" aria-label="角色短介绍">
+                </div>
+                <button class="soft-button" type="button" id="exportCharacterButton"><svg class="icon"><use href="#i-export"/></svg>导出角色包</button>
+              </div>
+              <div class="editor-tabs" role="tablist">
+                <button class="editor-tab is-active" type="button" data-editor-tab="identity">身份卡</button>
+                <button class="editor-tab" type="button" data-editor-tab="soul">灵魂</button>
+                <button class="editor-tab" type="button" data-editor-tab="outfits">服装</button>
+                <button class="editor-tab" type="button" data-editor-tab="expressions">表情</button>
+                <button class="editor-tab" type="button" data-editor-tab="backgrounds">背景</button>
+                <button class="editor-tab" type="button" data-editor-tab="touch">触摸</button>
+                <button class="editor-tab" type="button" data-editor-tab="layout">布局</button>
+                <button class="editor-tab" type="button" data-editor-tab="assets">资源</button>
+              </div>
+              <div class="editor-content">
+                <section class="editor-section is-active" data-editor-panel="identity">
+                  <div class="section-toolbar"><div><strong>身份卡</strong><p>会预加载进每次对话。</p></div><button class="soft-button" type="button" id="importNarrativeButton"><svg class="icon"><use href="#i-import"/></svg>导入 txt / md</button></div>
+                  <label class="field"><span>身份卡 <em>会预加载进每次对话</em></span><textarea id="charIdentityInput" rows="10" placeholder="角色是谁，在哪里生活，和用户是什么关系……"></textarea></label>
+                  <label class="field"><span>开场白</span><textarea id="charOpeningInput" rows="4"></textarea></label>
+                </section>
+                <section class="editor-section" data-editor-panel="soul">
+                  <label class="field"><span>灵魂 · 性格与说话方式 <em>越具体越像她</em></span><textarea id="charSoulInput" rows="10"></textarea></label>
+                  <label class="field"><span>内心 OS 风格</span><input id="charInnerStyleInput" maxlength="120"></label>
+                  <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>系统会强制角色使用第一人称、自然口语，禁止第三人称小说旁白。</span></div>
+                </section>
+                <section class="editor-section" data-editor-panel="outfits">
+                  <div class="section-toolbar"><div><strong>服装管理</strong><p>每套服装有独立的表情差分；先选服装，再编辑表情和让 AI 导演情绪。</p></div><button class="soft-button" type="button" id="addOutfitButton"><svg class="icon"><use href="#i-plus"/></svg>添加服装</button></div>
+                  <div class="outfit-grid" id="outfitGrid"></div>
+                  <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>切换服装后，当前表情会从这套服装的差分里重新匹配；之后 AI 导演也只会在这套服装的表情中选择。</span></div>
+                </section>
+                <section class="editor-section" data-editor-panel="expressions">
+                  <div class="section-toolbar"><div><strong>表情差分 · <span id="expressionOutfitName">默认服装</span></strong><p>每张图对应一个情绪标签，AI 会输出表情 key；当前编辑的是所选服装。</p></div><button class="soft-button" type="button" id="addExpressionButton"><svg class="icon"><use href="#i-plus"/></svg>上传表情</button></div>
+                  <div class="expression-grid" id="expressionGrid"></div>
+                </section>
+                <section class="editor-section" data-editor-panel="backgrounds">
+                  <div class="section-toolbar"><div><strong>对话背景</strong><p>场景会随对话切换；可以上传、URL 导入或从开放图片搜索。</p></div><div class="toolbar-actions"><label class="switch-line ai-quick-switch" title="AI 生图总开关；Base URL / Key / 模型在 设置 → 联网与工具"><input type="checkbox" id="imagegenQuickSwitch"><span class="switch-ui"></span><span>AI 生图</span></label><label class="switch-line ai-quick-switch" title="AI 模式：允许角色在换场景时用 AI 生成图片；失败或未配置时自动回退联网搜图"><input type="checkbox" id="imagegenCharacterQuickSwitch"><span class="switch-ui"></span><span>AI 模式</span></label><button class="soft-button" type="button" id="initBackgroundLibraryButton"><svg class="icon"><use href="#i-refresh"/></svg>初始化资源库</button><button class="soft-button" type="button" id="uploadBackgroundButton"><svg class="icon"><use href="#i-import"/></svg>直接上传</button><button class="soft-button" type="button" id="crawlBackgroundButton"><svg class="icon"><use href="#i-search"/></svg>场景图</button><button class="soft-button" type="button" id="addBackgroundUrlButton"><svg class="icon"><use href="#i-image"/></svg>URL</button><button class="soft-button" type="button" id="addAiBackgroundButton"><svg class="icon"><use href="#i-spark"/></svg>AI 生成</button><button class="soft-button" type="button" id="addBackgroundButton"><svg class="icon"><use href="#i-plus"/></svg>添加背景</button></div></div>
+                  <div class="background-grid" id="backgroundGrid"></div>
+                </section>
+                <section class="editor-section" data-editor-panel="touch">
+                  <div class="section-toolbar"><div><strong>Touch Bar</strong><p>点击角色身体区域时，按这里的提示回应；可拖到舞台上调整位置。</p></div><div class="toolbar-actions"><button class="soft-button" type="button" id="editTouchLayoutButton"><svg class="icon"><use href="#i-move"/></svg>舞台调整</button><button class="soft-button" type="button" id="addTouchButton"><svg class="icon"><use href="#i-plus"/></svg>添加区域</button></div></div>
+                  <div class="touch-editor-list" id="touchEditorList"></div>
+                </section>
+                <section class="editor-section" data-editor-panel="layout">
+                  <div class="layout-preview"><div class="layout-preview__stage"><img id="layoutPreviewImage" alt=""><span class="layout-guide layout-guide--h"></span><span class="layout-guide layout-guide--v"></span></div></div>
+                  <div class="range-grid">
+                    <label class="field field--range"><span>水平偏移 <em id="layoutXValue">0%</em></span><input type="range" id="layoutXInput" min="-90" max="90" step="1"></label>
+                    <label class="field field--range"><span>垂直偏移 <em id="layoutYValue">0%</em></span><input type="range" id="layoutYInput" min="-60" max="60" step="1"></label>
+                    <label class="field field--range"><span>角色大小 <em id="layoutScaleValue">100%</em></span><input type="range" id="layoutScaleInput" min="60" max="140" step="1"></label>
+                  </div>
+                  <label class="switch-line"><input type="checkbox" id="upperBodyInput"><span class="switch-ui"></span><span>仅上半身出镜</span></label>
+                  <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>也可以在对话页点“调整位置”，直接拖动角色。</span></div>
+                </section>
+                <section class="editor-section" data-editor-panel="assets">
+                  <div class="section-toolbar"><div><strong>素材资源</strong><p>角色立绘、背景和上传文件都按角色归档。</p></div></div>
+                  <div class="asset-list" id="assetList"></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page page--advanced" data-page-panel="advanced">
+          <div class="page-header">
+            <div>
+              <p class="eyebrow">ADVANCED MODE</p>
+              <h1>角色高级模式</h1>
+              <p>同时加载两个角色，用 Scratch 风格积木编排动作、逻辑、状态、侦测与事件；保留原有角色编辑功能。</p>
+            </div>
+            <div class="page-header__actions">
+              <button class="soft-button" type="button" id="advSaveButton"><svg class="icon"><use href="#i-check"/></svg>保存程序</button>
+              <button class="primary-button" type="button" id="advRunButton"><svg class="icon"><use href="#i-play"/></svg>测试运行</button>
+            </div>
+          </div>
+
+          <div class="glass-card adv-control-strip">
+            <div class="adv-role-picker">
+              <label class="field field--compact"><span>角色 A</span><select id="advRoleA" aria-label="角色 A"></select></label>
+              <label class="field field--compact"><span>角色 B</span><select id="advRoleB" aria-label="角色 B"></select></label>
+              <button class="soft-button" type="button" id="advEnterChatButton"><svg class="icon"><use href="#i-chat"/></svg>进入对话</button>
+            </div>
+            <div class="adv-switches">
+              <label class="switch-line adv-switch"><input type="checkbox" id="advDualSwitch"><span class="switch-ui"></span><span>双角色同屏</span></label>
+              <label class="switch-line adv-switch"><input type="checkbox" id="advShowA"><span class="switch-ui"></span><span>显示 A</span></label>
+              <label class="switch-line adv-switch"><input type="checkbox" id="advShowB"><span class="switch-ui"></span><span>显示 B</span></label>
+              <label class="switch-line adv-switch"><input type="checkbox" id="advEnabledSwitch"><span class="switch-ui"></span><span>高级模式</span></label>
+              <label class="switch-line adv-switch"><input type="checkbox" id="advEditSwitch"><span class="switch-ui"></span><span>编辑模式</span></label>
+            </div>
+            <p class="adv-strip-note" id="advStripNote">开启“高级模式”后，角色在对话中会执行“当收到对话”积木；关闭“编辑模式”后画布只读，仍可测试与运行。</p>
+          </div>
+
+          <div class="adv-editor-layout">
+            <aside class="glass-card adv-palette-card">
+              <div class="card-head"><span class="card-title">积木盒</span><span class="card-badge" id="advPaletteBadge">事件</span></div>
+              <div class="adv-palette-tabs" id="advPaletteTabs" role="tablist">
+                <button type="button" class="adv-palette-tab is-active" data-adv-cat="events">事件</button>
+                <button type="button" class="adv-palette-tab" data-adv-cat="actions">动作</button>
+                <button type="button" class="adv-palette-tab" data-adv-cat="logic">逻辑</button>
+                <button type="button" class="adv-palette-tab" data-adv-cat="state">状态</button>
+                <button type="button" class="adv-palette-tab" data-adv-cat="sensing">侦测</button>
+                <button type="button" class="adv-palette-tab" data-adv-cat="variables">变量</button>
+              </div>
+              <div class="adv-palette" id="advPalette"></div>
+              <p class="hint">点击积木会添加到最后一个事件积木内部；也可以把积木拖进事件、如果或重复积木的卡槽或标题区域里。变量积木可点击或拖到文本输入框里。</p>
+            </aside>
+
+            <div class="glass-card adv-canvas-card">
+              <div class="adv-canvas-head">
+                <div>
+                  <strong id="advEditTitle">正在编辑：角色 A</strong>
+                  <span id="advEditSubtitle">选择角色 A / B 分别编辑积木程序</span>
+                </div>
+                <div class="adv-canvas-actions">
+                  <span class="adv-lock-badge" id="advLockBadge" hidden>只读运行</span>
+                  <button class="text-button" type="button" id="advSampleButton">载入示例</button>
+                  <button class="text-button text-button--danger" type="button" id="advClearButton">清空画布</button>
+                </div>
+              </div>
+              <div class="adv-role-tabs" id="advRoleTabs"></div>
+              <div class="adv-workspace-wrap">
+                <div class="adv-workspace" id="advWorkspace"></div>
+                <div class="adv-lock-banner" id="advLockBanner" hidden><svg class="icon"><use href="#i-eye"/></svg><span>当前为只读运行模式：打开“高级模式”并开启“编辑模式”后才能修改积木。</span></div>
+              </div>
+              <p class="adv-canvas-note">事件积木是程序的起点；动作积木执行真实能力（开网页 / 截图理解 / 附近地点 / 天气）；绿色与紫色积木负责逻辑、状态和侦测。</p>
+            </div>
+          </div>
+
+          <div class="glass-card adv-console-card">
+            <div class="card-head">
+              <span class="card-title"><svg class="icon"><use href="#i-info"/></svg>运行日志</span>
+              <label class="adv-test-message"><span>测试消息</span><input id="advTestMessage" type="text" value="测试运行" placeholder="用于“消息包含”条件"></label>
+              <span class="card-badge" id="advRunStatus">尚未运行</span>
+            </div>
+            <div class="adv-console" id="advConsole"><p class="hint">点击“测试运行”执行“当点击测试运行”事件；开启高级模式后，在对话里发送消息会触发“当收到对话”事件。</p></div>
+          </div>
+
+          <div class="adv-help glass-card">
+            <div class="card-head"><span class="card-title">使用说明</span><span class="card-badge">高级模式</span></div>
+            <div class="adv-help-grid">
+              <div><strong>双角色</strong><p>选择角色 A/B，打开“双角色同屏”，再点“进入对话”。对话输入区会要求先在下拉列表里选择本次对话对象。</p></div>
+              <div><strong>单角色显示 / 隐藏</strong><p>对话栏或高级页的“隐藏 A / 隐藏 B”可以只显示其中一位角色（至少保留一位）；隐藏当前对话对象时会自动切到另一位。关闭“双角色同屏”后会恢复普通单角色布局，当前对话对象保持可见。</p></div>
+              <div><strong>调整位置 / 大小</strong><p>在对话页点“调整位置”，双角色模式下可以直接拖动任意一位角色；同时右上角出现“角色大小”滑块，分别调整角色 A/B 的大小（也可在角色上滚动鼠标滚轮）。位置和大小会分别保存到角色卡，双角色大小不会影响单角色大小。</p></div>
+              <div><strong>编辑 / 不编辑</strong><p>“高级模式”控制是否在对话中执行积木；“编辑模式”控制积木能否被拖动、增删和修改。关闭编辑模式时，积木只读但仍能测试和运行。</p></div>
+              <div><strong>积木能力</strong><p>动作：开网页、截图理解、附近地点/店面、天气、说话、等待；逻辑：如果/否则、重复、停止；状态：变量、表情、场景、情绪；侦测：消息、变量、天气、位置、附近数量；变量：常用变量积木与“新建变量”。</p></div>
+              <div><strong>拖放拼接</strong><p>从积木盒拖到事件/如果/重复的卡槽、标题或条件区都可以；已有积木按住“⋮⋮”或标题拖动。变量积木可点击插入，或拖进文本输入框。</p></div>
+              <div><strong>事件</strong><p>“当收到对话”在聊天发送时执行；“当角色被加载”在切换/载入角色时执行；“当点击测试运行”由右侧按钮触发。打开网页会在内嵌浏览器中显示；截图理解会读取当前屏幕。</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page page--memory" data-page-panel="memory">
+          <div class="page-header"><div><p class="eyebrow">LOCAL MEMORY</p><h1>记忆与故事线</h1><p>所有对话以 JSON 保存在本机，故事线另有一份 Markdown 备份。</p></div><div class="page-header__actions"><button class="soft-button soft-button--danger" type="button" id="clearConversationButton"><svg class="icon"><use href="#i-trash"/></svg>清空当前对话</button><button class="soft-button soft-button--danger" type="button" id="clearAllHistoryButton"><svg class="icon"><use href="#i-trash"/></svg>清空全部历史</button><button class="soft-button" type="button" id="refreshMemoryButton"><svg class="icon"><use href="#i-refresh"/></svg>刷新</button></div></div>
+          <div class="memory-layout">
+            <div class="glass-card memory-list-card"><div class="card-head"><span class="card-title">对话记录</span><span class="card-badge" id="sessionCount">0</span></div><div class="session-list" id="sessionList"></div></div>
+            <div class="glass-card story-reader"><div class="card-head"><span class="card-title">快速故事线</span><button class="text-button" type="button" id="copyStoryButton">复制</button></div><pre id="storyText">还没有故事。</pre></div>
+          </div>
+        </section>
+
+        <section class="page page--map" data-page-panel="map">
+          <div class="page-header"><div><p class="eyebrow">PLACE & WEATHER</p><h1>附近与天气</h1><p>定位后显示高德地图、附近地标与地点（含类别、状态、距离）和天气；和风天气不可用时自动回退到 Open-Meteo。</p></div><div class="page-header__actions"><button class="soft-button" type="button" id="refreshWeatherButton"><svg class="icon"><use href="#i-refresh"/></svg>刷新</button><button class="soft-button" type="button" id="mapManualButton"><svg class="icon"><use href="#i-pin"/></svg>修改位置</button><button class="primary-button" type="button" id="mapLocateButton"><svg class="icon"><use href="#i-pin"/></svg>定位当前位置</button></div></div>
+          <div class="map-page-grid">
+            <div class="glass-card map-hero"><div id="tileMapPage" class="tile-map tile-map--page"></div><div class="map-art" aria-hidden="true"><svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="mapWaterB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ebed"/><stop offset="1" stop-color="#c3dde2"/></linearGradient></defs><rect width="640" height="360" fill="#e9f2ef"/><path d="M0 58 C110 34 205 80 305 55 C410 28 510 48 640 20 L640 0 L0 0Z" fill="#d9eadb"/><path d="M410 -10 C360 65 450 105 400 180 C350 260 430 300 390 370 L640 370 L640 -10Z" fill="url(#mapWaterB)" opacity=".9"/><g fill="none" stroke="#ffffff" stroke-linecap="round"><path d="M-20 255 C110 235 210 270 330 235 C440 202 530 220 660 190" stroke-width="18"/><path d="M100 -10 C130 80 175 110 160 200 C148 270 190 310 175 370" stroke-width="13"/><path d="M-20 130 C90 120 150 140 250 125 C370 105 470 125 660 95" stroke-width="9"/></g><g fill="none" stroke="#d3e1de" stroke-width="2" opacity=".9"><path d="M-20 205 C120 190 220 210 340 185 C470 158 540 178 660 150"/><path d="M55 10 C65 110 80 200 60 360"/><path d="M260 -10 C275 100 250 180 270 370"/><path d="M520 -10 C490 100 520 210 480 370"/><path d="M0 305 C120 280 250 320 390 290 C500 267 580 285 660 275"/></g><g fill="#b7d3bd" opacity=".85"><circle cx="90" cy="95" r="7"/><circle cx="108" cy="86" r="5"/><circle cx="76" cy="108" r="5"/><circle cx="520" cy="235" r="8"/><circle cx="542" cy="250" r="5"/></g><g><circle cx="330" cy="184" r="24" fill="#f6fbfd" opacity=".9"/><circle cx="330" cy="184" r="12" fill="#4b96b8"/><circle cx="330" cy="184" r="5" fill="#fff"/></g></svg></div><img id="mapPageImage" alt="地图" hidden><div class="map-hero__empty" id="mapPageEmpty"><svg class="icon"><use href="#i-map"/></svg><span>尚未定位</span></div><div class="map-hero__coords" id="mapCoords">30.5833, 114.2667</div></div>
+            <div class="glass-card place-detail"><div class="card-head"><span class="card-title">位置</span><span class="card-badge" id="mapSourceBadge">高德底图</span></div><h2 id="mapPageAddress">等待定位</h2><p id="mapPageRecommend">允许定位后，角色就能知道你在哪里。</p><div class="place-detail__hint"><span class="poi-marker-dot is-current"></span>当前定位</div><p class="hint" id="placeDetailHint">开启定位权限后，默认使用当前位置；下方会列出附近地标、类别、状态和直线距离。</p><div class="place-overview" id="placeOverview"><span class="place-overview__empty">定位后显示周边概览</span></div><p class="hint place-detail__note">“地图收录”表示能在地图上查到；营业/开放状态如果地图没有提供，会显示“未提供”，角色不会编造。</p></div>
+            <div class="glass-card weather-detail"><div class="card-head"><span class="card-title">天气</span><span class="card-badge" id="weatherSourceBadge">和风天气</span></div><div class="weather-hero"><span class="weather-icon" id="weatherIcon"><svg class="icon"><use href="#i-cloud"/></svg></span><div><strong id="weatherTemp">--°</strong><span id="weatherDesc">待获取</span></div></div><div class="weather-facts"><span>湿度 <strong id="weatherHumidity">--</strong></span><span>风力 <strong id="weatherWind">--</strong></span><span>更新 <strong id="weatherUpdated">--</strong></span></div></div>
+          </div>
+          <div class="glass-card nearby-card">
+            <div class="card-head"><span class="card-title"><svg class="icon"><use href="#i-pin"/></svg>附近地标与地点</span><span class="card-badge" id="nearbySummary">等待定位</span></div>
+            <div class="nearby-toolbar">
+              <div class="nearby-tabs" id="nearbyTabs">
+                <button type="button" class="nearby-tab is-active" data-nearby-group="all">全部</button>
+                <button type="button" class="nearby-tab" data-nearby-group="landmark">地标 / 景点</button>
+                <button type="button" class="nearby-tab" data-nearby-group="food">餐饮</button>
+                <button type="button" class="nearby-tab" data-nearby-group="transit">交通</button>
+                <button type="button" class="nearby-tab" data-nearby-group="shopping">购物</button>
+                <button type="button" class="nearby-tab" data-nearby-group="services">生活服务</button>
+              </div>
+              <span class="nearby-source" id="nearbySource">腾讯地图 LBS / OSM</span>
+            </div>
+            <div class="nearby-legend"><span><i class="poi-marker-dot is-current"></i>当前位置</span><span><i class="poi-marker-dot is-landmark"></i>地标</span><span><i class="poi-marker-dot is-food"></i>餐饮</span><span><i class="poi-marker-dot is-transit"></i>交通</span><span><i class="poi-marker-dot is-shopping"></i>购物</span><span><i class="poi-marker-dot is-services"></i>生活服务</span></div>
+            <div class="poi-grid" id="poiList"><div class="poi-empty">允许定位后显示附近地标与地点</div></div>
+            <p class="hint" id="nearbyHint">数据来自地图收录（腾讯地图 LBS；失败时回退 OpenStreetMap）；“地图收录”表示能在地图上查到，营业/开放状态由地图数据提供；未提供时角色不会编造。距离为直线距离。</p>
+          </div>
+        </section>
+
+        <section class="page page--gallery" data-page-panel="gallery">
+          <div class="page-header"><div><p class="eyebrow">IMAGE CRAWLER</p><h1>图片爬虫</h1><p>搜索开放图片、保存来源 URL，并直接用作角色背景。</p></div><div class="page-header__actions"><button class="soft-button" type="button" id="galleryUploadButton"><svg class="icon"><use href="#i-import"/></svg>直接上传</button><button class="soft-button" type="button" id="galleryOpenSettingsButton"><svg class="icon"><use href="#i-settings"/></svg>爬虫设置</button></div></div>
+          <div class="glass-card gallery-panel">
+            <div class="gallery-searchbar">
+              <input id="galleryQuery" placeholder="搜索场景图片，例如：雨夜街道、黄昏海边、窗边房间" aria-label="图片搜索词">
+              <select id="gallerySource" aria-label="图片来源"><option value="all">全部来源</option><option value="so360">360 图片</option><option value="bing">Bing 图片</option><option value="safebooru">Safebooru 动漫</option></select>
+              <button class="primary-button" type="button" id="gallerySearchButton"><svg class="icon"><use href="#i-search"/></svg>搜索</button>
+            </div>
+            <p class="hint" id="galleryHint">输入场景关键词；点击结果可预览、使用 URL 或直接设为背景。</p>
+            <div class="gallery-grid" id="galleryGrid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="widget-layer" id="widgetLayer">
+    <div class="widget-menu" id="widgetMenu" hidden>
+      <div class="widget-menu-title">小组件</div>
+      <button type="button" data-widget-open="clock"><svg class="icon"><use href="#i-clock"/></svg><span>翻页闹钟</span></button>
+      <button type="button" data-widget-open="audio"><svg class="icon"><use href="#i-wave"/></svg><span>音频播放器</span></button>
+      <button type="button" data-widget-open="video"><svg class="icon"><use href="#i-camera"/></svg><span>视频播放器</span></button>
+      <button type="button" data-widget-open="browser"><svg class="icon"><use href="#i-search"/></svg><span>Bing 浏览器</span></button>
+      <button type="button" data-widget-open="tictactoe"><svg class="icon"><use href="#i-grid"/></svg><span>井字棋</span></button>
+      <button type="button" data-widget-open="assist"><svg class="icon"><use href="#i-image"/></svg><span>辅助功能 · 找图</span></button>
+    </div>
+    <div class="widget-dock" id="widgetDock"></div>
+
+    <section class="widget-window widget-window--clock" id="widgetClock" data-widget="clock" hidden>
+      <header class="widget-titlebar" data-widget-drag="clock">
+        <span class="widget-title">翻页闹钟</span>
+        <span class="widget-actions"><button type="button" data-widget-min="clock" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="clock" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="clock" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span>
+      </header>
+      <div class="widget-body flip-clock-body">
+        <div class="flip-clock"><div class="flip-unit"><span class="flip-digit" id="flipHourTens">0</span><span class="flip-digit" id="flipHourOnes">0</span></div><span class="flip-colon">:</span><div class="flip-unit"><span class="flip-digit" id="flipMinuteTens">0</span><span class="flip-digit" id="flipMinuteOnes">0</span></div><div class="flip-unit flip-unit--sec"><span class="flip-digit" id="flipSecondTens">0</span><span class="flip-digit" id="flipSecondOnes">0</span></div></div>
+        <div class="flip-date" id="flipDate">2026年12月14日 星期一</div>
+        <div class="alarm-line"><label class="alarm-toggle"><input type="checkbox" id="alarmEnabled"><span class="switch-ui"></span><span>闹钟</span></label><input type="time" id="alarmTime" value="07:30"><button class="soft-button" type="button" id="alarmSetButton">设定</button></div>
+        <div class="alarm-state" id="alarmState">未设定闹钟</div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--audio" id="widgetAudio" data-widget="audio" hidden>
+      <header class="widget-titlebar" data-widget-drag="audio"><span class="widget-title">音频播放器</span><span class="widget-actions"><button type="button" data-widget-min="audio" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="audio" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="audio" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body media-body">
+        <div class="media-now"><div class="eq" id="audioEq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><strong id="audioTitle">未选择音轨</strong><span id="audioTime">00:00 / 00:00</span></div></div>
+        <audio id="audioElement" preload="metadata"></audio>
+        <iframe id="audioFrame" title="音频 iframe 播放器" hidden allow="autoplay; encrypted-media"></iframe>
+        <div class="media-controls">
+          <button type="button" id="audioPrev" aria-label="上一首"><svg class="icon"><use href="#i-prev"/></svg></button>
+          <button type="button" class="media-play" id="audioPlay" aria-label="播放"><svg class="icon"><use href="#i-play"/></svg></button>
+          <button type="button" id="audioNext" aria-label="下一首"><svg class="icon"><use href="#i-next"/></svg></button>
+          <input type="range" id="audioSeek" min="0" max="1000" value="0" aria-label="进度">
+          <span class="media-volume"><svg class="icon"><use href="#i-wave"/></svg><input type="range" id="audioVolume" min="0" max="100" value="70" aria-label="音量"></span>
+        </div>
+        <div class="eq-controls"><label>低<input id="eqLow" type="range" min="-12" max="12" value="0"></label><label>中<input id="eqMid" type="range" min="-12" max="12" value="0"></label><label>高<input id="eqHigh" type="range" min="-12" max="12" value="0"></label></div>
+        <div class="media-add"><input type="file" id="audioFileInput" accept="audio/*" hidden><button class="soft-button" type="button" id="audioAddFile"><svg class="icon"><use href="#i-import"/></svg>上传音频</button><input id="audioIframeUrl" placeholder="或 iframe 音频 URL"><button class="soft-button" type="button" id="audioAddIframe">添加</button></div>
+        <div class="media-playlist" id="audioPlaylist"><div class="media-empty">播放列表为空</div></div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--video" id="widgetVideo" data-widget="video" hidden>
+      <header class="widget-titlebar" data-widget-drag="video"><span class="widget-title">视频播放器</span><span class="widget-actions"><button type="button" data-widget-min="video" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="video" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="video" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body media-body">
+        <div class="video-stage"><video id="videoElement" preload="metadata"></video><iframe id="videoFrame" title="视频 iframe 播放器" hidden allow="autoplay; encrypted-media; fullscreen"></iframe><div class="video-empty" id="videoEmpty">上传本地视频或粘贴 iframe 视频 URL</div></div>
+        <div class="video-title" id="videoTitle">未选择视频</div>
+        <div class="media-controls">
+          <button type="button" class="media-play" id="videoPlay" aria-label="播放"><svg class="icon"><use href="#i-play"/></svg></button>
+          <input type="range" id="videoSeek" min="0" max="1000" value="0" aria-label="进度">
+          <span class="media-volume"><svg class="icon"><use href="#i-wave"/></svg><input type="range" id="videoVolume" min="0" max="100" value="70" aria-label="音量"></span>
+        </div>
+        <div class="media-add"><input type="file" id="videoFileInput" accept="video/*" hidden><button class="soft-button" type="button" id="videoAddFile"><svg class="icon"><use href="#i-import"/></svg>上传视频</button><input id="videoIframeUrl" placeholder="或 iframe 视频 URL"><button class="soft-button" type="button" id="videoAddIframe">添加</button></div>
+        <div class="video-time" id="videoTime">00:00 / 00:00</div>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--assist" id="widgetAssist" data-widget="assist" hidden>
+      <header class="widget-titlebar" data-widget-drag="assist"><span class="widget-title">辅助功能 · 找图</span><span class="widget-actions"><button type="button" data-widget-min="assist" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="assist" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="assist" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body assist-body">
+        <div class="assist-head"><div><strong id="assistTopic">辅助找图</strong><span id="assistMeta">角色会在合适的话题里自动找图；也可以手动搜索</span></div><span class="card-badge" id="assistSourceBadge">image_crawler.py</span></div>
+        <div class="assist-search"><input id="assistTopicInput" placeholder="输入主题，例如：雨夜街道 霓虹灯" aria-label="图片主题"><select id="assistSiteTypeSelect" aria-label="网站类型"><option value="general">综合图片</option><option value="anime">动漫 / 二次元</option><option value="wallpaper">壁纸 / 风景</option><option value="photo">摄影 / 实拍</option><option value="meme">表情包 / 梗图</option><option value="material">设计素材 / 参考</option><option value="wiki">百科 / 资料图</option></select><button class="primary-button" type="button" id="assistSearchButton"><svg class="icon"><use href="#i-search"/></svg>找图</button></div>
+        <div class="assist-grid" id="assistGrid"><div class="assist-empty">还没有图片。对角色说“找几张雨夜街道的图”，或在上面输入主题。</div></div>
+        <p class="hint" id="assistHint">爬虫优先用可访问的图片 URL 显示；不能直连时会下载到本地。系统级调用关闭时，角色会优先使用这个爬虫。</p>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--browser" id="widgetBrowser" data-widget="browser" hidden>
+      <header class="widget-titlebar" data-widget-drag="browser"><span class="widget-title">Bing 浏览器</span><span class="widget-actions"><button type="button" data-widget-min="browser" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="browser" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="browser" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body browser-body">
+        <div class="browser-toolbar">
+          <button type="button" id="browserBack" aria-label="后退"><svg class="icon"><use href="#i-prev"/></svg></button>
+          <button type="button" id="browserForward" aria-label="前进"><svg class="icon"><use href="#i-next"/></svg></button>
+          <button type="button" id="browserHome" aria-label="主页"><svg class="icon"><use href="#i-home"/></svg></button>
+          <input id="browserAddress" placeholder="搜索 Bing 或输入网址" aria-label="地址或搜索词">
+          <button type="button" class="browser-go" id="browserGo"><svg class="icon"><use href="#i-search"/></svg>搜索</button>
+        </div>
+        <div class="browser-page" id="browserPage">
+          <div class="browser-home"><div class="browser-logo">Bing</div><p>仿浏览器窗口 · 输入关键词搜索，或直接打开网址</p><div class="browser-chips"><button type="button" data-browser-chip="今天的天气">今天的天气</button><button type="button" data-browser-chip="附近好吃的">附近好吃的</button><button type="button" data-browser-chip="最近有什么电影">最近有什么电影</button></div></div>
+        </div>
+        <iframe id="browserFrame" class="browser-frame" title="浏览器网页" hidden></iframe>
+      </div>
+    </section>
+
+    <section class="widget-window widget-window--ttt" id="widgetTtt" data-widget="tictactoe" hidden>
+      <header class="widget-titlebar" data-widget-drag="tictactoe"><span class="widget-title">井字棋</span><span class="widget-actions"><button type="button" data-widget-min="tictactoe" aria-label="最小化"><svg class="icon"><use href="#i-min"/></svg></button><button type="button" data-widget-max="tictactoe" aria-label="最大化"><svg class="icon"><use href="#i-max"/></svg></button><button type="button" data-widget-close="tictactoe" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></span></header>
+      <div class="widget-body ttt-body">
+        <div class="ttt-head"><span id="tttStatus">你先手（X）</span><select id="tttDifficulty" aria-label="难度"><option value="easy">简单</option><option value="normal" selected>普通</option><option value="hard">认真</option></select></div>
+        <div class="ttt-board" id="tttBoard">
+          <button type="button" data-ttt-cell="0"></button><button type="button" data-ttt-cell="1"></button><button type="button" data-ttt-cell="2"></button>
+          <button type="button" data-ttt-cell="3"></button><button type="button" data-ttt-cell="4"></button><button type="button" data-ttt-cell="5"></button>
+          <button type="button" data-ttt-cell="6"></button><button type="button" data-ttt-cell="7"></button><button type="button" data-ttt-cell="8"></button>
+        </div>
+        <div class="ttt-comment" id="tttComment">来一局吧，你先下。</div>
+        <div class="ttt-actions"><button type="button" class="soft-button" id="tttResetButton"><svg class="icon"><use href="#i-refresh"/></svg>新一局</button><button type="button" class="soft-button" id="tttFirstButton">让角色先手</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-layer" id="imageModal" hidden>
+  <div class="modal-backdrop" data-close-modal="image"></div>
+  <section class="modal-window modal-window--wide" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle">
+    <header class="modal-titlebar"><div class="modal-title"><span class="modal-mark"><svg class="icon"><use href="#i-image"/></svg></span><div><strong id="imageModalTitle">场景图片</strong><span>开放图片搜索 · 选择后作为背景</span></div></div><button class="icon-button" type="button" data-close-modal="image" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="modal-body">
+      <div class="image-search-toolbar">
+        <input id="imageSearchInput" placeholder="搜索场景图片，例如：雨夜街道 动漫背景" aria-label="图片搜索词">
+        <button class="primary-button" type="button" id="imageSearchButton"><svg class="icon"><use href="#i-search"/></svg>搜索</button>
+      </div>
+      <p class="hint" id="imageSearchHint">当前使用 Bing 图片搜索的授权筛选结果；图片会下载到本地并记录来源 URL。</p>
+      <div class="image-result-grid" id="imageResultGrid"></div>
+      <div class="section-divider"></div>
+      <div class="image-url-row">
+        <input id="imageUrlInput" placeholder="或直接粘贴图片 URL（https://...）" aria-label="图片 URL">
+        <button class="soft-button" type="button" id="useImageUrlButton"><svg class="icon"><use href="#i-import"/></svg>使用 URL</button>
+      </div>
+    </div>
+    <footer class="modal-footer"><span class="modal-hint">图片来源可追溯到搜索返回的页面 URL</span><div class="modal-actions"><button class="soft-button" type="button" data-close-modal="image">取消</button></div></footer>
+  </section>
+</div>
+
+<div class="modal-layer" id="locationModal" hidden>
+  <div class="modal-backdrop" data-close-modal="location"></div>
+  <section class="modal-window modal-window--location" role="dialog" aria-modal="true" aria-labelledby="locationTitle">
+    <header class="modal-titlebar"><div class="modal-title"><span class="modal-mark"><svg class="icon"><use href="#i-pin"/></svg></span><div><strong id="locationTitle">修改位置</strong><span>可以搜索地点，或手动填写经纬度</span></div></div><button class="icon-button" type="button" data-close-modal="location" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="modal-body">
+      <div class="section-heading"><strong>搜索地点</strong><span>输入城市、学校、商场、景点或地址</span></div>
+      <div class="location-search-row"><input id="locationSearchInput" placeholder="例如：武汉大学、上海外滩、北京天安门" aria-label="搜索地点"><button class="soft-button" type="button" id="locationSearchButton"><svg class="icon"><use href="#i-search"/></svg>搜索</button></div>
+      <div class="location-results" id="locationSearchResults"></div>
+      <div class="section-divider"></div>
+      <div class="section-heading"><strong>手动坐标</strong><span>也可以直接修改下面的纬度和经度</span></div>
+      <label class="field"><span>位置名称（显示用）</span><input id="locationLabelInput" placeholder="例如：武汉大学、我的位置"></label>
+      <div class="form-grid form-grid--2"><label class="field"><span>纬度（-90 ~ 90）</span><input id="locationLatInput" type="number" step="0.0001" min="-90" max="90"></label><label class="field"><span>经度（-180 ~ 180）</span><input id="locationLonInput" type="number" step="0.0001" min="-180" max="180"></label></div>
+      <p class="hint">手动位置会保存，并在启动时优先于自动定位使用；点击“恢复当前位置”或“定位当前位置”后会回到浏览器定位。</p>
+    </div>
+    <footer class="modal-footer"><span class="modal-hint">修改后角色、天气和附近地标都会使用新位置</span><div class="modal-actions"><button class="soft-button" type="button" id="locationResetButton"><svg class="icon"><use href="#i-pin"/></svg>恢复当前位置</button><button class="soft-button" type="button" data-close-modal="location">取消</button><button class="primary-button" type="button" id="locationSaveButton"><svg class="icon"><use href="#i-check"/></svg>使用这个位置</button></div></footer>
+  </section>
+</div>
+
+<div class="modal-layer" id="backgroundAdjustModal" hidden>
+  <div class="modal-backdrop" data-close-modal="backgroundAdjust"></div>
+  <section class="modal-window" role="dialog" aria-modal="true" aria-labelledby="backgroundAdjustTitle">
+    <header class="modal-titlebar"><div class="modal-title"><span class="modal-mark"><svg class="icon"><use href="#i-image"/></svg></span><div><strong id="backgroundAdjustTitle">调整背景图片</strong><span>缩放、位置和适配方式</span></div></div><button class="icon-button" type="button" data-close-modal="backgroundAdjust" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="modal-body">
+      <div class="background-adjust-preview" id="backgroundAdjustPreview"></div>
+      <div class="range-grid">
+        <label class="field field--range"><span>缩放 <em id="backgroundScaleValue">100%</em></span><input id="backgroundScaleInput" type="range" min="30" max="250" step="1"></label>
+        <label class="field field--range"><span>水平位置 <em id="backgroundPosXValue">50%</em></span><input id="backgroundPosXInput" type="range" min="0" max="100" step="1"></label>
+        <label class="field field--range"><span>垂直位置 <em id="backgroundPosYValue">50%</em></span><input id="backgroundPosYInput" type="range" min="0" max="100" step="1"></label>
+      </div>
+      <label class="field"><span>适配方式</span><select id="backgroundFitInput"><option value="cover">铺满（可能裁切）</option><option value="contain">完整显示</option></select></label>
+    </div>
+    <footer class="modal-footer"><span class="modal-hint">调整只影响当前背景图片</span><div class="modal-actions"><button class="soft-button" type="button" data-close-modal="backgroundAdjust">取消</button><button class="primary-button" type="button" id="saveBackgroundAdjustButton"><svg class="icon"><use href="#i-check"/></svg>保存</button></div></footer>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-layer" id="settingsModal" hidden>
+  <div class="modal-backdrop" data-close-modal="settings"></div>
+  <section class="modal-window modal-window--wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="modal-titlebar"><div class="modal-title"><span class="modal-mark"><svg class="icon"><use href="#i-settings"/></svg></span><div><strong id="settingsTitle">设置</strong><span>模型、联网与本机存储</span></div></div><button class="icon-button" type="button" data-close-modal="settings" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="modal-body settings-layout">
+      <nav class="settings-tabs"><button class="settings-tab is-active" type="button" data-settings-tab="models">模型</button><button class="settings-tab" type="button" data-settings-tab="tools">联网与工具</button><button class="settings-tab" type="button" data-settings-tab="behavior">对话</button><button class="settings-tab" type="button" data-settings-tab="about">关于</button></nav>
+      <div class="settings-content">
+        <section class="settings-section is-active" data-settings-panel="models">
+          <div class="section-heading"><strong>对话模型</strong><span>兼容 OpenAI Chat Completions 的接口</span></div>
+          <div class="form-grid form-grid--2">
+            <label class="field"><span>提供方</span><select id="chatProvider"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option><option value="custom">自定义兼容接口</option></select></label>
+            <label class="field"><span>模型</span><input id="chatModel" placeholder="deepseek-flash"></label>
+          </div>
+          <label class="field"><span>Base URL</span><input id="chatBaseUrl" placeholder="https://api.deepseek.com"></label>
+          <label class="field"><span>API Key <em id="chatKeyState">未配置</em></span><input id="chatApiKey" type="password" placeholder="留空表示保持原值"></label>
+          <div class="form-grid form-grid--2"><label class="field"><span>Temperature</span><input id="chatTemperature" type="number" min="0" max="2" step="0.05"></label><label class="field"><span>Max tokens</span><input id="chatMaxTokens" type="number" min="100" max="4000" step="50"></label></div>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>视觉识别</strong><span>支持图片输入的兼容接口</span></div>
+          <div class="form-grid form-grid--2"><label class="field"><span>模型</span><input id="visionModel"></label><label class="field"><span>API Key <em id="visionKeyState">未配置</em></span><input id="visionApiKey" type="password" placeholder="留空保持原值"></label></div>
+          <label class="field"><span>Base URL</span><input id="visionBaseUrl"></label>
+          <div class="test-row"><button class="soft-button" type="button" id="testModelButton"><svg class="icon"><use href="#i-spark"/></svg>测试连接</button><span id="testModelResult"></span></div>
+        </section>
+        <section class="settings-section" data-settings-panel="tools">
+          <div class="section-heading"><strong>联网搜索</strong><span>默认使用 Bing；API Key 可留作自定义搜索服务</span></div>
+          <label class="switch-line"><input type="checkbox" id="webSearchInput"><span class="switch-ui"></span><span>默认开启联网搜索</span></label>
+          <div class="form-grid form-grid--2"><label class="field"><span>搜索服务</span><select id="searchProvider"><option value="bing">Bing（免 Key）</option><option value="duckduckgo">DuckDuckGo（免 Key）</option><option value="custom">自定义接口</option></select></label><label class="field"><span>结果数量</span><input id="searchMaxResults" type="number" min="1" max="8"></label></div>
+          <label class="field"><span>搜索 API Key <em id="searchKeyState">未配置</em></span><input id="searchApiKey" type="password" placeholder="留空保持原值"></label>
+          <label class="field"><span>搜索范围</span><input id="searchScope" placeholder="例如：优先中文、近一年"></label>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>腾讯 LBS</strong><span>地图与位置反查</span></div>
+          <label class="field"><span>腾讯地图 Key <em id="tencentKeyState">未配置</em></span><input id="tencentKey" type="password" placeholder="留空保持原值"></label>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>和风天气</strong><span>失败时自动回退 Open-Meteo</span></div>
+          <div class="form-grid form-grid--2"><label class="field"><span>API Key <em id="weatherKeyState">未配置</em></span><input id="weatherKey" type="password" placeholder="留空保持原值"></label><label class="field"><span>API Host <em>控制台 → 设置</em></span><input id="weatherHost" placeholder="xxxxx.re.qweatherapi.com"></label></div>
+          <p class="hint">和风天气已停用公共域名 devapi.qweather.com；请复制控制台「设置」里分配的专属 API Host。若仍 403，检查 Key 是否属于当前项目或改用 JWT 凭据。</p>
+          <div class="form-grid form-grid--2"><label class="field"><span>默认纬度</span><input id="defaultLat" type="number" step="0.0001"></label><label class="field"><span>默认经度</span><input id="defaultLon" type="number" step="0.0001"></label></div>
+          <label class="switch-line"><input type="checkbox" id="autoLocateInput"><span class="switch-ui"></span><span>启动时自动定位当前位置（有定位权限时优先当前位置，不回退到默认城市）</span></label>
+          <p class="hint" id="locationPermissionState">浏览器定位权限：未检测。开启后，若浏览器已授权定位，会默认使用当前位置；未授权时先使用默认城市，点击“定位当前位置”授权后也会切到当前位置。</p>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>生图 API</strong><span>可选；用于给角色生成对话背景</span></div>
+          <label class="switch-line"><input type="checkbox" id="imagegenEnabled"><span class="switch-ui"></span><span>开启 AI 生图</span></label>
+          <label class="switch-line"><input type="checkbox" id="imagegenCharacterEnabled"><span class="switch-ui"></span><span>AI 模式：允许角色在对话中自动生成场景图（失败回退联网搜图）</span></label>
+          <div class="form-grid form-grid--2"><label class="field"><span>Base URL</span><input id="imagegenBase" placeholder="https://api.openai.com/v1 或完整 …/images/generations"></label><label class="field"><span>模型</span><input id="imagegenModel" placeholder="gpt-image-1 / sensenova-u1.6-lite"></label></div>
+          <label class="field"><span>生图 API Key <em id="imagegenKeyState">未配置</em></span><input id="imagegenKey" type="password" placeholder="留空保持原值"></label>
+          <p class="hint">Base URL 填服务根地址（如 <code>https://api.openai.com/v1</code>、<code>https://token.sensenova.cn/v1</code>）或完整 <code>…/images/generations</code> 都可以；也可以直接在“角色 → 背景”工具栏用“AI 生图”开关快速启停。<br>开启 AI 模式后，遇到“换到海边 / 换个场景：雨夜街道 / 画一张雨夜街道的图”这类明确换场景或生图请求时，角色会先生成场景图；若生图失败、未配置或 AI 生图关闭，则自动改用联网搜图（需开启“场景图片爬虫”与自动换场景作为回退）。回复会等待生图完成，可能慢约 15–25 秒。</p>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>场景图片爬虫</strong><span>Bing 图片搜索 · 使用公开图片 URL</span></div>
+          <label class="switch-line"><input type="checkbox" id="crawlerEnabled"><span class="switch-ui"></span><span>开启场景图片爬虫</span></label>
+          <label class="switch-line"><input type="checkbox" id="crawlerLicense"><span class="switch-ui"></span><span>只搜索可共享/可使用的图片（授权筛选）</span></label>
+          <label class="switch-line"><input type="checkbox" id="crawlerAutoScene"><span class="switch-ui"></span><span>角色需要新场景时自动搜索并切换背景</span></label>
+          <p class="hint">开启后，角色可以按对话提议新场景：资源库有就直接用，没有就先用图片 URL 立即切换，再在后台下载、改名并归档。</p>
+        </section>
+        <section class="settings-section" data-settings-panel="behavior">
+          <div class="section-heading"><strong>对话与记录</strong><span>所有内容保存在本机 data 目录</span></div>
+          <label class="switch-line"><input type="checkbox" id="saveHistoryInput"><span class="switch-ui"></span><span>保存聊天记录</span></label>
+          <label class="switch-line"><input type="checkbox" id="resumeLastInput"><span class="switch-ui"></span><span>下次启动恢复上一次会话</span></label>
+          <label class="switch-line"><input type="checkbox" id="innerOsDefaultInput"><span class="switch-ui"></span><span>默认显示内心 OS</span></label>
+          <div class="form-grid form-grid--2"><label class="field"><span>你的称呼</span><input id="userNameInput" maxlength="30"></label><label class="field"><span>时间模式</span><select id="timeMode"><option value="system">跟随系统</option><option value="utc">UTC</option><option value="custom">自定义时区</option></select></label></div>
+          <label class="field"><span>自定义时区偏移（UTC+）</span><input id="utcOffset" type="number" min="-12" max="14" step="0.5"></label>
+          <label class="field"><span>记忆优先级</span><select id="memoryMode"><option value="dialogue">对话优先</option><option value="story">故事线优先</option></select></label>
+          <label class="switch-line"><input type="checkbox" id="aiDirectorInput"><span class="switch-ui"></span><span>AI 表演导演（每轮二次判断情绪和表情）</span></label>
+          <p class="hint">开启后，角色先回复，再由 AI 根据回复、用户动作、当前情绪和中文表情标签实时选择表情，不使用固定关键词规则。</p>
+          <label class="switch-line"><input type="checkbox" id="strictIntentInput"><span class="switch-ui"></span><span>严格意图处理模式（换装 / 换背景 / 切歌 / 换字分开处理）</span></label>
+          <p class="hint">开启后，“换衣服”只换服装，“换背景”只换场景，“换字/换个说法”只改写上一句；其他“换”字不会误触发换背景或换装。</p>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>活人感与音乐</strong><span>角色会主动开口，不需要你先说话</span></div>
+          <label class="switch-line"><input type="checkbox" id="idleChatInput"><span class="switch-ui"></span><span>安静一段时间后主动搭话</span></label>
+          <div class="form-grid form-grid--2"><label class="field"><span>沉默多少秒后搭话</span><input id="idleSecondsInput" type="number" min="20" max="3600" step="5"></label><label class="field"><span>音乐评论</span><select id="audioCommentEnabledInput"><option value="1">播放音乐时角色可以评价</option><option value="0">不评价音乐</option></select></label><label class="field"><span>视频评论</span><select id="videoCommentEnabledInput"><option value="1">看视频时角色偶尔点评</option><option value="0">不点评视频</option></select></label><label class="field"><span>视频评论间隔（秒）</span><input id="videoCommentSecondsInput" type="number" min="30" max="600" step="5"></label></div>
+          <label class="switch-line"><input type="checkbox" id="characterWidgetControlInput"><span class="switch-ui"></span><span>允许角色操作小组件（切歌、视频、闹钟、浏览器搜索）</span></label>
+          <p class="hint">角色会读取当前播放的曲名、歌手/乐队和播放列表；如果文件名含有“歌手 - 歌名”，会自然评价，不会编造额外资料。</p>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>辅助功能与系统调用</strong><span>图片爬虫与系统级操作开关</span></div>
+          <label class="switch-line"><input type="checkbox" id="systemControlInput"><span class="switch-ui"></span><span>允许系统级调用（本机浏览器 / 鼠标键盘 / 外部程序）</span></label>
+          <p class="hint">关闭后，角色不会打开或操作本机浏览器、鼠标键盘、截屏或外部程序；需要图片时改用辅助功能爬虫（image_crawler.py），从 360 图片、Bing 图片、Safebooru 等常用网站抓取并显示在“辅助功能”小组件。能直接访问的图片用 URL 显示，不能直连的自动下载到本地。</p>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>本地权限</strong><span>角色可以操作本机文件和模拟鼠键</span></div>
+          <label class="switch-line"><input type="checkbox" id="localToolsEnabledInput"><span class="switch-ui"></span><span>允许角色操作本地文件与模拟点击/输入</span></label>
+          <label class="field"><span>允许访问的根目录 <em>相对路径都以这里为起点</em></span><input id="localRootInput" placeholder="C:\Users\你的用户名"></label>
+          <label class="switch-line"><input type="checkbox" id="localAnyPathInput"><span class="switch-ui"></span><span>允许访问任意磁盘路径（含系统盘，风险自负）</span></label>
+          <p class="hint">本地文件读写、列出目录、搜索、复制移动删除，以及 pyautogui 鼠标点击、键盘输入、快捷键、打开本机浏览器/文件、截图。只会在你明确要求时执行；删除和覆盖前角色会先确认。</p>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>自定义规则</strong><button class="text-button" type="button" id="importRulesButton"><svg class="icon"><use href="#i-import"/></svg>导入 txt / md</button></div>
+          <label class="field"><span>追加给模型的规则 <em>留空则只使用内置规则</em></span><textarea id="customRulesInput" rows="5" placeholder="例如：回答更短一点；不要主动提建议；固定称呼我为……"></textarea></label>
+          <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>自定义规则会追加到系统提示词末尾，仍保留自然对话和角色设定的优先级。</span></div>
+        </section>
+        <section class="settings-section" data-settings-panel="about">
+          <div class="about-card"><span class="app-mark app-mark--large"><span class="app-mark__core"></span></span><div><h2>Poji launcher</h2><p>本地 AI 角色对话引擎，Windows 7 Aero 玻璃风格界面。所有对话、角色和故事线都保存在本机。</p><p class="mono" id="aboutPath"></p></div></div>
+          <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>API Key 只保存在本机 data/settings.json，前端只显示是否已配置。请勿把项目目录上传到公开仓库。</span></div>
+          <div class="section-divider"></div>
+          <div class="section-heading"><strong>快速重置</strong><span>保留 API Key，恢复默认行为设置</span></div>
+          <button class="soft-button" type="button" id="resetSettingsButton"><svg class="icon"><use href="#i-refresh"/></svg>重置全部设定</button>
+        </section>
+      </div>
+    </div>
+    <footer class="modal-footer"><span class="modal-hint" id="settingsHint">修改后立即生效</span><div class="modal-actions"><button class="soft-button" type="button" data-close-modal="settings">取消</button><button class="primary-button" type="button" id="saveSettingsButton"><svg class="icon"><use href="#i-check"/></svg>保存设置</button></div></footer>
+  </section>
+</div>
+
+<div class="modal-layer" id="backlogModal" hidden>
+  <div class="modal-backdrop" data-close-modal="backlog"></div>
+  <section class="modal-window" role="dialog" aria-modal="true" aria-labelledby="backlogTitle">
+    <header class="modal-titlebar"><div class="modal-title"><span class="modal-mark"><svg class="icon"><use href="#i-book"/></svg></span><div><strong id="backlogTitle">对话记录</strong><span>当前会话</span></div></div><button class="icon-button" type="button" data-close-modal="backlog" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="modal-body"><div class="backlog-list" id="backlogList"></div></div>
+  </section>
+</div>
+
+<div class="modal-layer" id="libraryModal" hidden>
+  <div class="modal-backdrop" data-close-modal="library"></div>
+  <section class="modal-window" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+    <header class="modal-titlebar"><div class="modal-title"><span class="modal-mark"><svg class="icon"><use href="#i-user"/></svg></span><div><strong id="libraryTitle">角色库</strong><span>切换、导入或创建角色</span></div></div><button class="icon-button" type="button" data-close-modal="library" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="modal-body"><div class="library-grid" id="libraryGrid"></div></div>
+    <footer class="modal-footer"><span class="modal-hint">角色包包含设定和素材。</span><div class="modal-actions"><button class="soft-button" type="button" id="libraryImportButton"><svg class="icon"><use href="#i-import"/></svg>导入角色包</button><button class="primary-button" type="button" id="libraryNewButton"><svg class="icon"><use href="#i-plus"/></svg>新建角色</button></div></footer>
+  </section>
+</div>
+
+<aside class="filter-panel" id="filterPanel" hidden aria-label="滤镜模式">
+  <div class="filter-panel__head">
+    <div><p class="eyebrow">PICTURE FILTER</p><h2>滤镜模式</h2><p class="filter-panel__sub">给主画面加一层风格滤镜，可实时预览。</p></div>
+    <button class="icon-button" type="button" id="filterCloseButton" aria-label="关闭滤镜面板"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="filter-panel__control">
+    <label class="switch-line filter-switch"><input type="checkbox" id="filterEnabledSwitch"><span class="switch-ui"></span><span>启用滤镜</span></label>
+    <span class="filter-scope">作用范围：对话主画面</span>
+  </div>
+  <div class="filter-presets" id="filterPresets"></div>
+  <div class="filter-intensity">
+    <div class="filter-intensity__head"><label for="filterIntensity">滤镜强度</label><output id="filterIntensityValue">80%</output></div>
+    <input type="range" id="filterIntensity" min="0" max="100" step="1" value="80">
+    <div class="filter-intensity__scale"><span>原生</span><span>强烈</span></div>
+  </div>
+  <div class="filter-custom">
+    <div class="filter-section-head"><span>我的自定义滤镜</span><a href="/FILTERS.md" target="_blank" rel="noopener">开发文档</a></div>
+    <div class="filter-custom-list" id="filterCustomList"></div>
+    <label class="filter-upload" for="filterUpload"><span>＋ 上传自定义滤镜</span><small>支持 .json / .js / .css，仅保存在本机</small></label>
+    <input type="file" id="filterUpload" accept=".json,.js,.css,application/json,text/javascript,text/css" hidden>
+    <p class="filter-custom-hint">写自己的滤镜？看项目根目录 <code>FILTERS.md</code> 和 <code>examples/filters/</code>；CSS/JS 仅在本地运行，请只上传可信文件。</p>
+  </div>
+</aside>
+
+<input type="file" id="imageInput" accept="image/*" hidden>
+<input type="file" id="expressionInput" accept="image/*" hidden>
+<input type="file" id="backgroundInput" accept="image/*" hidden>
+<input type="file" id="characterImportInput" accept=".json,.poji.json,application/json" hidden>
+<input type="file" id="narrativeInput" accept=".txt,.md,text/plain,text/markdown" hidden>
+<input type="file" id="rulesInput" accept=".txt,.md,text/plain,text/markdown" hidden>
+
+<script src="/js/app.js?v=20261220g"></script>
+<script src="/js/advanced.js?v=20261220e"></script>
+<script src="/js/filters.js?v=20261220b"></script>
+</body>
+</html>

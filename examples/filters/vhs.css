@@ -1,0 +1,53 @@
+/* Poji filter example · CSS-only filter
+   Upload this .css file in 滤镜 → 上传自定义滤镜.
+   CSS-only filters receive:
+     .stage.pf-custom        the filtered stage
+     .filter-fx              overlay root
+     .fx-*                   built-in overlay layers (scanlines, grain, vignette…)
+     .fx-custom              empty custom overlay layer for ::before/::after
+     --pf-i                  0..1 intensity variable
+   Only the active filter's CSS is injected, so .pf-custom is safe here. */
+
+.stage.pf-custom .fx-scanlines {
+  opacity: calc(var(--pf-i, .8) * .55);
+  background: repeating-linear-gradient(0deg, rgba(3, 13, 16, .6) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+.stage.pf-custom .fx-interlace {
+  opacity: calc(var(--pf-i, .8) * .3);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .16) 0 1px, transparent 1px 2px);
+  mix-blend-mode: overlay;
+}
+.stage.pf-custom .fx-vignette {
+  opacity: calc(var(--pf-i, .8) * .72);
+}
+.stage.pf-custom .fx-chroma {
+  opacity: calc(var(--pf-i, .8) * .7);
+  background: linear-gradient(90deg, rgba(255, 40, 70, .16), transparent 14%, transparent 86%, rgba(30, 220, 255, .16));
+  mix-blend-mode: screen;
+}
+.stage.pf-custom .fx-custom::before {
+  content: 'VHS  SP';
+  position: absolute;
+  top: 48px;
+  left: 18px;
+  color: #e9fff2;
+  font: 700 12px/1.2 Consolas, 'Courier New', monospace;
+  letter-spacing: .1em;
+  text-shadow: 0 0 6px rgba(150, 255, 220, .6), 1px 1px 0 rgba(0, 0, 0, .6);
+  opacity: calc(var(--pf-i, .8) * .92);
+}
+.stage.pf-custom .fx-custom::after {
+  content: 'PLAY ▶';
+  position: absolute;
+  top: 66px;
+  left: 18px;
+  color: #d7ffef;
+  font: 700 8px/1.2 Consolas, 'Courier New', monospace;
+  letter-spacing: .12em;
+  text-shadow: 0 0 5px rgba(150, 255, 220, .5);
+  opacity: calc(var(--pf-i, .8) * .8);
+}
+.stage.pf-custom .character-layer img {
+  filter: drop-shadow(1.2px 0 0 rgba(255, 36, 80, .28)) drop-shadow(-1.2px 0 0 rgba(0, 220, 200, .26));
+}

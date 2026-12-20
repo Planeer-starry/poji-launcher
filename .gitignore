@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Portable runtime / local tools (not part of the source repo)
+runtime/
+.python-version
+
+# Local secrets and user data (NEVER commit these)
+.env
+.env.*
+*.key
+data/settings.json
+data/sessions/*.json
+data/stories/*.md
+data/errors.log
+data/dsml-errors.log
+data/*.log
+data/*.bak*
+!data/sessions/.gitkeep
+!data/stories/.gitkeep
+!data/settings.example.json
+
+# Local uploads / media / app screenshots
+static/assets/uploads/*
+!static/assets/uploads/.gitkeep
+static/assets/audio/*
+!static/assets/audio/.gitkeep
+static/assets/screenshots/
+
+# Runtime-generated images (demo-* assets are tracked)
+static/assets/backgrounds/url-*
+static/assets/backgrounds/ai-*
+static/assets/backgrounds/search-*
+static/assets/backgrounds/*-ai-background.*
+static/assets/backgrounds/xiaoyi-scene-*
+static/assets/backgrounds/*-scene-*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# Logs / zips
+*.log
+*.zip

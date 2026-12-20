@@ -1,0 +1,52 @@
+name: 🐛 Bug report
+description: 报告一个可复现的问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认：**不要粘贴 API Key、会话内容或本机敏感路径**。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 简要描述现象与期望结果
+      placeholder: 点击“AI 生成”后报错……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开“角色 → 背景”
+        2. 点击“AI 生成”
+        3. 输入提示词并确认
+        4. 出现错误……
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 项目版本 / 提交
+      placeholder: v0.1.0 或 commit hash
+  - type: input
+    id: env
+    attributes:
+      label: 系统与浏览器
+      placeholder: Windows 11 / Edge 131
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / data/errors.log（已脱敏）
+      description: 只粘贴错误关键片段；务必移除 API Key 与个人内容
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已确认内容中不含 API Key、个人对话或其他敏感信息
+          required: true
+        - label: 我已尝试 Ctrl+F5 硬刷新并查看设置中的开关
+          required: false

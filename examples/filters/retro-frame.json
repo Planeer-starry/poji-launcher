@@ -1,0 +1,11 @@
+{
+  "id": "retro-frame",
+  "name": "复古相框",
+  "tag": "自定义",
+  "description": "暖色旧相框 + 轻微漏光 + 颗粒",
+  "author": "Poji examples",
+  "version": "1.0.0",
+  "filter": "sepia(calc({i} * 0.42)) contrast(calc(1 + {i} * 0.1)) brightness(calc(1 + {i} * 0.03))",
+  "css": ".stage.pf-retro-frame .fx-frame { opacity: calc(var(--pf-i, .8) * .92); box-shadow: inset 0 0 0 4px rgba(60, 36, 20, .6), inset 0 0 0 7px rgba(255, 230, 190, .18), inset 0 0 110px rgba(32, 16, 8, .65); border-radius: 5px; }\n.stage.pf-retro-frame .fx-grain { opacity: calc(var(--pf-i, .8) * .34); background-size: 260px 260px; mix-blend-mode: soft-light; }\n.stage.pf-retro-frame .fx-leak { opacity: calc(var(--pf-i, .8) * .62); }\n.stage.pf-retro-frame .fx-vignette { opacity: calc(var(--pf-i, .8) * .78); }\n.stage.pf-retro-frame .fx-scratches { opacity: calc(var(--pf-i, .8) * .38); }\n.retro-frame__stamp { position: absolute; left: 22px; bottom: 22px; padding: 4px 9px; border: 1px solid rgba(255, 224, 174, .58); color: rgba(255, 232, 196, .88); font: 700 10px/1.2 Consolas, monospace; letter-spacing: .14em; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); background: rgba(30, 16, 8, .28); }",
+  "overlayHtml": "<div class=\"retro-frame__stamp\">POJI · 1987</div>"
+}

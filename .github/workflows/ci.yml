@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Syntax check
+        run: python -m py_compile app.py image_crawler.py
+      - name: Unit tests (stdlib only)
+        run: python -m unittest discover -s tests -v
+      - name: Check frontend JS syntax (if node is available)
+        run: |
+          if command -v node >/dev/null 2>&1; then
+            node --check static/js/app.js
+            node --check static/js/advanced.js
+            node --check static/js/filters.js
+          else
+            echo "node not available; skipping JS syntax check"
+          fi

@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Poji launcher · Filter mode
+   Stage-scoped visual filters (CRT / old film / VCD / modern presets) plus
+   user-uploaded CSS/JSON/JS filters. Overlay layers are created by filters.js
+   inside #stage as .filter-fx; presets add .pf-<id> classes to #stage.
+   ========================================================================== */
+
+/* ---- Topbar trigger ------------------------------------------------------ */
+.filter-trigger { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border: 1px solid rgba(45, 89, 106, .14); border-radius: 99px; background: rgba(255, 255, 255, .55); color: #416574; font: 700 9px/1 "Microsoft YaHei", sans-serif; letter-spacing: .02em; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.filter-trigger:hover { background: rgba(255, 255, 255, .88); border-color: rgba(63, 139, 232, .38); color: #2e6787; }
+.filter-trigger .icon { width: 14px; height: 14px; }
+.filter-trigger.is-on { background: #173541; border-color: #173541; color: #ffe7ae; box-shadow: 0 4px 14px rgba(12, 36, 48, .22); }
+.filter-active-dot { width: 6px; height: 6px; border-radius: 50%; background: #ffd36e; box-shadow: 0 0 0 2px rgba(255, 211, 110, .22); }
+.filter-active-dot[hidden] { display: none; }
+@media (max-width: 900px) {
+  .filter-trigger span { display: none; }
+  .filter-trigger { padding: 0 8px; }
+}
+
+/* ---- Filter panel -------------------------------------------------------- */
+.filter-panel { position: fixed; z-index: 240; top: 164px; right: 24px; width: 344px; max-height: calc(100vh - 180px); overflow: auto; padding: 15px 15px 13px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 17px; background: rgba(247, 251, 252, .93); color: #1b3a47; box-shadow: 0 24px 70px rgba(12, 37, 50, .28), 0 0 0 1px rgba(20, 55, 70, .05); backdrop-filter: blur(22px) saturate(125%); animation: filterPanelIn .18s ease-out; }
+.filter-panel[hidden] { display: none !important; }
+@keyframes filterPanelIn { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: none; } }
+.filter-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.filter-panel__head .eyebrow { margin: 0 0 3px; color: #77909b; font: 700 7.5px/1.2 "Microsoft YaHei", sans-serif; letter-spacing: .16em; }
+.filter-panel__head h2 { margin: 0; font: 800 18px/1.25 "Microsoft YaHei", sans-serif; color: #143541; letter-spacing: .01em; }
+.filter-panel__sub { margin: 4px 0 0; color: #6c8792; font-size: 8.5px; line-height: 1.55; }
+.filter-panel__head .icon-button { flex: 0 0 auto; width: 28px; height: 28px; }
+.filter-panel__control { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border: 1px solid rgba(50, 105, 125, .1); border-radius: 11px; background: rgba(255, 255, 255, .6); }
+.filter-switch { font-size: 9px; color: #274e5d; }
+.filter-scope { color: #8a9fa8; font-size: 8px; white-space: nowrap; }
+
+/* preset cards */
+.filter-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.filter-preset { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px; border: 1px solid rgba(41, 90, 108, .12); border-radius: 11px; background: rgba(255, 255, 255, .58); text-align: left; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease; }
+.filter-preset:hover { background: #fff; border-color: rgba(63, 139, 232, .35); transform: translateY(-1px); }
+.filter-preset.is-active { border-color: #e5a719; background: #fffaf0; box-shadow: 0 0 0 2px rgba(230, 167, 0, .14), 0 6px 18px rgba(42, 94, 111, .1); }
+.filter-preset__swatch { position: relative; flex: 0 0 52px; height: 34px; border-radius: 7px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 2px 8px rgba(20, 45, 55, .18); background: linear-gradient(145deg, #dfe9ee, #9db9c4); }
+.filter-preset__swatch::after { content: ''; position: absolute; inset: 0; opacity: .55; background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .6), transparent 45%), linear-gradient(160deg, transparent 40%, rgba(13, 36, 46, .45)); }
+.filter-swatch--crt { background: linear-gradient(180deg, #a4d2c6 0%, #4e8a8f 55%, #b9ddca 100%); }
+.filter-swatch--crt::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(8, 28, 32, .38) 0 1px, transparent 1px 3px); }
+.filter-swatch--film { background: linear-gradient(140deg, #e2c69a, #9a6b3c 60%, #4b2c1c); }
+.filter-swatch--film::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 18% 82%, rgba(255, 172, 92, .65), transparent 38%), linear-gradient(90deg, transparent 68%, rgba(255, 238, 195, .25) 69%, transparent 70%); }
+.filter-swatch--vcd { background: linear-gradient(180deg, #9ad7cf, #3b6c8c 55%, #f1bfa0); }
+.filter-swatch--vcd::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .26) 0 1px, transparent 1px 2px), linear-gradient(90deg, rgba(80, 255, 225, .22), transparent 30%, rgba(255, 110, 180, .22)); }
+.filter-swatch--fresh { background: linear-gradient(150deg, #d8f0fb, #a8dcc7 55%, #ffe6ad); }
+.filter-swatch--cyber { background: linear-gradient(140deg, #3a235f, #c83b88 48%, #20c7d9); }
+.filter-swatch--cyber::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
+.filter-swatch--mono { background: linear-gradient(140deg, #f4f1e9, #9b9a95 55%, #2b2b2c); }
+.filter-swatch--warm { background: linear-gradient(150deg, #ffe4b3, #e6a15f 55%, #6d3b2a); }
+.filter-swatch--dream { background: linear-gradient(145deg, #d6e6ff, #f7c9e6 55%, #fff0c4); }
+.filter-preset__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.filter-preset__name { font: 700 9.5px/1.35 "Microsoft YaHei", sans-serif; color: #1c3c49; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter-preset__desc { font-size: 7.5px; line-height: 1.35; color: #80949d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter-preset__badge { position: absolute; top: 4px; right: 4px; padding: 1px 4px; border-radius: 4px; background: #7b61c9; color: #fff; font: 700 6.5px/1.3 "Microsoft YaHei", sans-serif; }
+.filter-preset__delete { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: rgba(20, 45, 55, .55); color: #fff; font-size: 11px; line-height: 1; cursor: pointer; opacity: .72; }
+.filter-preset__delete:hover { background: #c95050; opacity: 1; }
+.filter-preset--custom .filter-preset__swatch { background: linear-gradient(140deg, #bda9ef, #7b61c9 55%, #334f8f); }
+.filter-preset--custom.is-active { border-color: #7b61c9; background: #f8f5ff; box-shadow: 0 0 0 2px rgba(123, 97, 201, .14), 0 6px 18px rgba(42, 94, 111, .1); }
+
+/* intensity */
+.filter-intensity { margin-top: 10px; padding: 9px 10px 8px; border: 1px solid rgba(50, 105, 125, .1); border-radius: 11px; background: rgba(255, 255, 255, .5); }
+.filter-intensity__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 3px; }
+.filter-intensity__head label { font: 700 9px/1.3 "Microsoft YaHei", sans-serif; color: #274e5d; }
+.filter-intensity__head output { font: 700 9px/1.3 "Microsoft YaHei", sans-serif; color: #b17a10; font-variant-numeric: tabular-nums; }
+.filter-intensity input[type="range"] { width: 100%; height: 16px; margin: 0; accent-color: #e5a719; cursor: pointer; }
+.filter-intensity__scale { display: flex; justify-content: space-between; color: #9babb2; font-size: 7px; margin-top: -1px; }
+
+/* custom section */
+.filter-custom { margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(50, 105, 125, .16); }
+.filter-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font: 700 9px/1.3 "Microsoft YaHei", sans-serif; color: #274e5d; }
+.filter-section-head a { color: #2e6d9d; font-size: 8px; text-decoration: none; border-bottom: 1px dotted rgba(46, 109, 157, .5); }
+.filter-section-head a:hover { color: #174c71; }
+.filter-custom-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 7px; }
+.filter-custom-empty { padding: 6px 2px; color: #8fa2aa; font-size: 8px; line-height: 1.5; }
+.filter-custom-item { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border: 1px solid rgba(50, 105, 125, .1); border-radius: 9px; background: rgba(255, 255, 255, .55); }
+.filter-custom-item.is-active { border-color: #7b61c9; background: #f8f5ff; }
+.filter-custom-item__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; cursor: pointer; text-align: left; border: 0; background: none; padding: 0; }
+.filter-custom-item__name { font: 700 9px/1.35 "Microsoft YaHei", sans-serif; color: #1c3c49; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter-custom-item__meta { font-size: 7.5px; color: #8a9da5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter-custom-item__del { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(50, 105, 125, .08); color: #7c9098; font-size: 12px; line-height: 1; cursor: pointer; }
+.filter-custom-item__del:hover { background: #c95050; color: #fff; }
+.filter-upload { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px dashed rgba(45, 109, 138, .4); border-radius: 9px; background: rgba(63, 139, 232, .04); color: #2c6287; cursor: pointer; transition: background .16s ease, border-color .16s ease; }
+.filter-upload:hover { background: rgba(63, 139, 232, .09); border-color: rgba(45, 109, 138, .72); }
+.filter-upload span { font: 700 8.5px/1.4 "Microsoft YaHei", sans-serif; }
+.filter-upload small { color: #88a0aa; font-size: 7px; text-align: right; line-height: 1.35; }
+.filter-custom-hint { margin: 7px 1px 0; color: #8da0a8; font-size: 7.5px; line-height: 1.55; }
+.filter-custom-hint code { padding: 0 3px; border-radius: 3px; background: rgba(50, 105, 125, .08); font: 7.5px/1.4 Consolas, monospace; color: #54707c; }
+
+/* ---- Stage filter overlay ------------------------------------------------- */
+.stage.pf-on { isolation: isolate; }
+.stage .filter-fx { position: absolute; inset: 0; z-index: 25; display: none; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.stage.pf-on .filter-fx { display: block; }
+.filter-fx .fx-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.filter-fx .fx-custom { position: absolute; inset: 0; pointer-events: none; }
+
+/* scanlines / interlace */
+.filter-fx .fx-scanlines { background: repeating-linear-gradient(0deg, rgba(4, 14, 18, .55) 0 1px, transparent 1px 3px); background-size: 100% 3px; mix-blend-mode: multiply; }
+.filter-fx .fx-interlace { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .18) 0 1px, transparent 1px 2px); mix-blend-mode: overlay; }
+.filter-fx .fx-grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E"); background-size: 220px 220px; mix-blend-mode: overlay; animation: pf-grain .34s steps(2) infinite; }
+.filter-fx .fx-vignette { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, .35) 74%, rgba(0, 0, 0, .72) 100%); mix-blend-mode: multiply; }
+.filter-fx .fx-chroma { background: linear-gradient(90deg, rgba(255, 38, 82, .16) 0%, transparent 16%, transparent 84%, rgba(24, 210, 255, .16) 100%); mix-blend-mode: screen; }
+.filter-fx .fx-bloom { background: radial-gradient(circle at 26% 18%, rgba(255, 244, 214, .6), transparent 42%), radial-gradient(circle at 78% 30%, rgba(196, 230, 255, .5), transparent 44%), linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 55%); mix-blend-mode: soft-light; }
+.filter-fx .fx-leak { background: radial-gradient(circle at 8% 8%, rgba(255, 126, 58, .7), transparent 36%), radial-gradient(circle at 96% 90%, rgba(255, 54, 84, .36), transparent 30%); mix-blend-mode: screen; animation: pf-leak 7.5s ease-in-out infinite alternate; }
+.filter-fx .fx-sweep { inset: auto 0; top: -42%; height: 38%; background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .05) 35%, rgba(210, 250, 255, .2) 50%, rgba(255, 255, 255, .05) 65%, transparent); mix-blend-mode: screen; animation: pf-sweep 6.6s linear infinite; }
+.filter-fx .fx-flicker { background: rgba(255, 255, 255, .05); mix-blend-mode: screen; animation: pf-flicker 3.8s steps(1) infinite; }
+.filter-fx .fx-frame { box-shadow: inset 0 0 0 3px rgba(24, 16, 10, .55), inset 0 0 0 5px rgba(255, 232, 190, .12), inset 0 0 95px rgba(24, 13, 6, .62); border-radius: 7px; }
+.filter-fx .fx-scratches { background-image: linear-gradient(90deg, transparent 0 16%, rgba(255, 255, 255, .55) 16% 16.13%, transparent 16.13% 100%), linear-gradient(90deg, transparent 0 52%, rgba(255, 255, 255, .32) 52% 52.08%, transparent 52.08% 100%), linear-gradient(90deg, transparent 0 83%, rgba(10, 10, 10, .42) 83% 83.12%, transparent 83.12% 100%), linear-gradient(90deg, transparent 0 68%, rgba(255, 255, 255, .22) 68% 68.06%, transparent 68.06% 100%); background-size: 100% 100%; mix-blend-mode: screen; animation: pf-scratch 4.2s steps(1) infinite; }
+.filter-fx .fx-dust { background-image: radial-gradient(circle at 12% 24%, rgba(255, 246, 224, .8) 0 1.4px, transparent 2px), radial-gradient(circle at 72% 12%, rgba(255, 246, 224, .55) 0 1px, transparent 1.8px), radial-gradient(circle at 44% 78%, rgba(255, 240, 214, .6) 0 1.2px, transparent 2px), radial-gradient(circle at 88% 64%, rgba(255, 250, 232, .55) 0 1.6px, transparent 2.4px), radial-gradient(circle at 25% 55%, rgba(40, 26, 16, .45) 0 1.6px, transparent 2.4px); background-size: 300px 380px; background-repeat: repeat; mix-blend-mode: screen; animation: pf-dust 5.7s steps(1) infinite; }
+
+/* VCD OSD */
+.filter-fx .fx-vcd { display: none; color: #f4fff8; font: 700 13px/1.2 Consolas, "Courier New", monospace; letter-spacing: .08em; text-shadow: 0 0 6px rgba(170, 255, 230, .55), 1px 1px 0 rgba(0, 0, 0, .55); }
+.filter-fx .fx-vcd span { position: absolute; white-space: nowrap; }
+.filter-fx .fx-vcd .vcd-play { top: 48px; left: 18px; }
+.filter-fx .fx-vcd .vcd-sp { top: 48px; right: 18px; font-size: 10px; color: #c9ffe9; }
+.filter-fx .fx-vcd .vcd-mode { top: 66px; left: 18px; font-size: 8px; color: #b7eedb; opacity: .85; }
+.filter-fx .fx-vcd .vcd-time { right: 18px; bottom: 16px; font-size: 12px; color: #fff7dd; text-shadow: 0 0 7px rgba(255, 230, 156, .55), 1px 1px 0 rgba(0, 0, 0, .6); font-variant-numeric: tabular-nums; }
+.filter-fx .fx-vcd .vcd-date { right: 18px; bottom: 36px; font-size: 8px; color: #e4fbf0; }
+.filter-fx .fx-vcd-tracking { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 4px), linear-gradient(180deg, transparent, rgba(140, 255, 230, .12), transparent); mix-blend-mode: screen; animation: pf-tracking 8.5s linear infinite; }
+.filter-fx .fx-vcd-noise { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 6px); mix-blend-mode: screen; animation: pf-vcd-noise 2.1s steps(2) infinite; }
+
+/* preset-specific layer strengths */
+.stage.pf-crt .fx-scanlines { opacity: calc(var(--pf-i, .8) * .7); }
+.stage.pf-crt .fx-interlace { opacity: calc(var(--pf-i, .8) * .22); }
+.stage.pf-crt .fx-grain { opacity: calc(var(--pf-i, .8) * .2); }
+.stage.pf-crt .fx-vignette { opacity: calc(var(--pf-i, .8) * .9); }
+.stage.pf-crt .fx-chroma { opacity: calc(var(--pf-i, .8) * .7); }
+.stage.pf-crt .fx-sweep { opacity: calc(var(--pf-i, .8) * .62); }
+.stage.pf-crt .fx-flicker { opacity: calc(var(--pf-i, .8) * .55); }
+.stage.pf-crt .character-layer img { filter: drop-shadow(1px 0 0 rgba(255, 46, 78, .3)) drop-shadow(-1px 0 0 rgba(26, 214, 255, .28)); }
+.stage.pf-crt .character-layer--other img { filter: drop-shadow(1px 0 0 rgba(255, 46, 78, .26)) drop-shadow(-1px 0 0 rgba(26, 214, 255, .24)); }
+
+.stage.pf-film .fx-grain { opacity: calc(var(--pf-i, .8) * .38); background-size: 250px 250px; mix-blend-mode: soft-light; }
+.stage.pf-film .fx-vignette { opacity: calc(var(--pf-i, .8) * .8); }
+.stage.pf-film .fx-leak { opacity: calc(var(--pf-i, .8) * .72); }
+.stage.pf-film .fx-frame { opacity: calc(var(--pf-i, .8) * .9); }
+.stage.pf-film .fx-scratches { opacity: calc(var(--pf-i, .8) * .52); }
+.stage.pf-film .fx-dust { opacity: calc(var(--pf-i, .8) * .55); }
+.stage.pf-film .fx-flicker { opacity: calc(var(--pf-i, .8) * .42); }
+.stage.pf-film .fx-scanlines { opacity: calc(var(--pf-i, .8) * .11); }
+.stage.pf-film .fx-bloom { opacity: calc(var(--pf-i, .8) * .4); }
+
+.stage.pf-vcd .fx-scanlines { opacity: calc(var(--pf-i, .8) * .38); background-size: 100% 2px; }
+.stage.pf-vcd .fx-interlace { opacity: calc(var(--pf-i, .8) * .38); }
+.stage.pf-vcd .fx-vignette { opacity: calc(var(--pf-i, .8) * .46); }
+.stage.pf-vcd .fx-grain { opacity: calc(var(--pf-i, .8) * .28); }
+.stage.pf-vcd .fx-chroma { opacity: calc(var(--pf-i, .8) * .65); }
+.stage.pf-vcd .fx-sweep { opacity: calc(var(--pf-i, .8) * .35); animation-duration: 9s; }
+.stage.pf-vcd .fx-vcd { display: block; opacity: calc(var(--pf-i, .8) * .95); }
+.stage.pf-vcd .fx-vcd-tracking { opacity: calc(var(--pf-i, .8) * .7); }
+.stage.pf-vcd .fx-vcd-noise { opacity: calc(var(--pf-i, .8) * .55); }
+.stage.pf-vcd .character-layer img { filter: drop-shadow(1.4px 0 0 rgba(255, 40, 80, .26)) drop-shadow(-1.4px 0 0 rgba(0, 220, 200, .26)); }
+
+.stage.pf-fresh .fx-bloom { opacity: calc(var(--pf-i, .8) * .62); }
+.stage.pf-fresh .fx-vignette { opacity: calc(var(--pf-i, .8) * .18); }
+.stage.pf-fresh .fx-scanlines { opacity: calc(var(--pf-i, .8) * .05); }
+
+.stage.pf-cyber .fx-chroma { opacity: calc(var(--pf-i, .8) * .95); background: linear-gradient(90deg, rgba(255, 26, 118, .22) 0%, transparent 26%, transparent 74%, rgba(15, 228, 255, .22) 100%); }
+.stage.pf-cyber .fx-scanlines { opacity: calc(var(--pf-i, .8) * .24); }
+.stage.pf-cyber .fx-vignette { opacity: calc(var(--pf-i, .8) * .7); }
+.stage.pf-cyber .fx-bloom { opacity: calc(var(--pf-i, .8) * .42); background: radial-gradient(circle at 14% 12%, rgba(255, 62, 180, .55), transparent 42%), radial-gradient(circle at 86% 78%, rgba(18, 214, 255, .5), transparent 42%); mix-blend-mode: screen; }
+.stage.pf-cyber .fx-grain { opacity: calc(var(--pf-i, .8) * .15); }
+.stage.pf-cyber .character-layer img { filter: drop-shadow(1.5px 0 0 rgba(255, 30, 140, .36)) drop-shadow(-1.5px 0 0 rgba(20, 230, 255, .34)); }
+.stage.pf-cyber .character-layer--other img { filter: drop-shadow(1.5px 0 0 rgba(255, 30, 140, .32)) drop-shadow(-1.5px 0 0 rgba(20, 230, 255, .3)); }
+
+.stage.pf-mono .fx-grain { opacity: calc(var(--pf-i, .8) * .32); background-size: 240px 240px; }
+.stage.pf-mono .fx-vignette { opacity: calc(var(--pf-i, .8) * .78); }
+.stage.pf-mono .fx-frame { opacity: calc(var(--pf-i, .8) * .5); box-shadow: inset 0 0 0 2px rgba(15, 15, 15, .4), inset 0 0 80px rgba(0, 0, 0, .5); }
+.stage.pf-mono .fx-scanlines { opacity: calc(var(--pf-i, .8) * .1); }
+.stage.pf-mono .fx-flicker { opacity: calc(var(--pf-i, .8) * .2); }
+
+.stage.pf-warm .fx-bloom { opacity: calc(var(--pf-i, .8) * .7); background: radial-gradient(circle at 76% 16%, rgba(255, 214, 152, .7), transparent 44%), linear-gradient(160deg, rgba(255, 190, 110, .22), transparent 55%); mix-blend-mode: soft-light; }
+.stage.pf-warm .fx-leak { opacity: calc(var(--pf-i, .8) * .6); background: radial-gradient(circle at 92% 8%, rgba(255, 170, 86, .72), transparent 34%); }
+.stage.pf-warm .fx-vignette { opacity: calc(var(--pf-i, .8) * .5); }
+.stage.pf-warm .fx-grain { opacity: calc(var(--pf-i, .8) * .14); }
+.stage.pf-warm .fx-frame { opacity: calc(var(--pf-i, .8) * .22); }
+
+.stage.pf-dream .fx-bloom { opacity: calc(var(--pf-i, .8) * .85); background: radial-gradient(circle at 24% 16%, rgba(255, 235, 245, .72), transparent 46%), radial-gradient(circle at 80% 24%, rgba(204, 228, 255, .62), transparent 46%), linear-gradient(170deg, rgba(255, 240, 200, .22), transparent 60%); mix-blend-mode: screen; }
+.stage.pf-dream .fx-leak { opacity: calc(var(--pf-i, .8) * .42); background: radial-gradient(circle at 8% 18%, rgba(255, 182, 224, .55), transparent 38%), radial-gradient(circle at 94% 84%, rgba(170, 210, 255, .45), transparent 36%); }
+.stage.pf-dream .fx-vignette { opacity: calc(var(--pf-i, .8) * .28); }
+.stage.pf-dream .fx-grain { opacity: calc(var(--pf-i, .8) * .1); }
+.stage.pf-dream .fx-scanlines { opacity: calc(var(--pf-i, .8) * .06); }
+
+/* animations */
+@keyframes pf-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-2.2%, 1.4%); } 50% { transform: translate(1.8%, -1.8%); } 75% { transform: translate(-1.2%, -1%); } 100% { transform: translate(0, 0); } }
+@keyframes pf-sweep { 0% { transform: translateY(0); } 100% { transform: translateY(390%); } }
+@keyframes pf-leak { 0% { opacity: calc(var(--pf-i, .8) * .5); transform: translateX(-1%); } 100% { opacity: calc(var(--pf-i, .8) * .9); transform: translateX(1.5%); } }
+@keyframes pf-flicker { 0%, 100% { opacity: .15; } 4% { opacity: .65; } 7% { opacity: .28; } 11% { opacity: .55; } 17% { opacity: .2; } 23% { opacity: .7; } 29% { opacity: .3; } 38% { opacity: .48; } 46% { opacity: .18; } 55% { opacity: .6; } 64% { opacity: .26; } 74% { opacity: .5; } 86% { opacity: .22; } }
+@keyframes pf-scratch { 0%, 100% { transform: translateX(0); opacity: .35; } 12% { opacity: .8; } 17% { transform: translateX(3px); opacity: .25; } 28% { opacity: .7; } 33% { transform: translateX(-4px); opacity: .4; } 49% { opacity: .85; } 54% { transform: translateX(2px); opacity: .2; } 67% { opacity: .65; } 73% { transform: translateX(-2px); opacity: .35; } 88% { opacity: .8; } }
+@keyframes pf-dust { 0%, 100% { background-position: 0 0; opacity: .45; } 20% { background-position: 40px 26px; opacity: .8; } 43% { background-position: -36px 48px; opacity: .35; } 58% { background-position: 62px -12px; opacity: .75; } 77% { background-position: -18px -40px; opacity: .5; } }
+@keyframes pf-tracking { 0% { transform: translateY(-30%); opacity: .15; } 14% { opacity: .85; } 22% { transform: translateY(22%); opacity: .32; } 37% { transform: translateY(52%); opacity: .9; } 53% { transform: translateY(78%); opacity: .3; } 72% { transform: translateY(112%); opacity: .75; } 100% { transform: translateY(150%); opacity: .12; } }
+@keyframes pf-vcd-noise { 0%, 100% { transform: translate(0, 0); opacity: .35; } 50% { transform: translate(3px, -2px); opacity: .75; } }
+
+/* custom CSS hook: user CSS is injected while active; stage also gets .pf-custom */
+.stage.pf-on.pf-custom .filter-fx { pointer-events: none; }
+
+/* reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .filter-fx .fx-layer { animation: none !important; }
+  .filter-fx .fx-sweep, .filter-fx .fx-vcd-tracking { display: none; }
+}
+
+/* responsive panel */
+@media (max-width: 760px) {
+  .filter-panel { top: 150px; right: 10px; width: min(344px, calc(100vw - 20px)); max-height: calc(100vh - 164px); }
+  .filter-presets { grid-template-columns: 1fr 1fr; }
+}
