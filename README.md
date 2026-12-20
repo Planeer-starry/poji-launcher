@@ -10,6 +10,7 @@
 Poji launcher 是一个**单人本地应用**：一个 Python 标准库 HTTP 服务 + 原生 HTML/CSS/JS 界面，所有角色、会话、故事线和 API Key 都只保存在你的电脑上。它把“AI 角色聊天”做成了一间可以自己布景、换装、编排动作、加滤镜、生成场景的创作工作室，而不是又一个聊天窗口。
 
 **当前版本：`v0.1.0`（首个公开版本，2026-12-20）**
+**GitHub 仓库：<https://github.com/xiao9982020/poji-launcher>**
 
 ![双角色同屏与高级模式](docs/screenshots/dual-role.png)
 
@@ -58,7 +59,7 @@ Poji launcher 是一个**单人本地应用**：一个 Python 标准库 HTTP 服
 ### 启动
 
 ```bash
-git clone <你的仓库地址>
+git clone https://github.com/xiao9982020/poji-launcher.git
 cd poji-launcher
 
 # 可选：安装本地工具依赖；不装也能启动核心对话
