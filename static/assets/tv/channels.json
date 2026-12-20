@@ -1,0 +1,556 @@
+{
+  "updated_at": "2026-12-20",
+  "source": "公开网络直播源（iptv-org 索引与官方 HLS），已在本机测试可连接；来源可能随时变化",
+  "note": "仅用于个人学习与测试；请遵守当地法律与频道条款；播放通过本机代理转发。已剔除当前网络下启动过慢或分片失效的源。",
+  "channels": [
+    {
+      "id": "france24-en",
+      "name": "France 24 English",
+      "country": "FR",
+      "country_name": "法国",
+      "flag": "🇫🇷",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8",
+        "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_2300.m3u8",
+        "https://france24.lls.pbs.org/index.m3u8"
+      ],
+      "aliases": [
+        "France 24",
+        "France 24 English",
+        "France24",
+        "法国24",
+        "法国24台",
+        "法国24英语",
+        "F24"
+      ]
+    },
+    {
+      "id": "dw-en",
+      "name": "DW English",
+      "country": "DE",
+      "country_name": "德国",
+      "flag": "🇩🇪",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"
+      ],
+      "aliases": [
+        "DW",
+        "DW English",
+        "德国之声",
+        "德国之声英语",
+        "Deutsche Welle"
+      ]
+    },
+    {
+      "id": "aljazeera-en",
+      "name": "Al Jazeera English",
+      "country": "QA",
+      "country_name": "卡塔尔",
+      "flag": "🇶🇦",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8",
+        "https://live-hls-web-aje-fa.thehlive.com/AJE/index.m3u8"
+      ],
+      "aliases": [
+        "Al Jazeera",
+        "AlJazeera",
+        "Al Jazeera English",
+        "半岛电视台",
+        "半岛",
+        "AJ"
+      ]
+    },
+    {
+      "id": "nhk-world",
+      "name": "NHK World Japan",
+      "country": "JP",
+      "country_name": "日本",
+      "flag": "🇯🇵",
+      "category": "综合",
+      "language": "English/日本語",
+      "urls": [
+        "https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8",
+        "https://media-osa.hls.nhkworld.jp/hls/w/live/master.m3u8",
+        "https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8"
+      ],
+      "aliases": [
+        "NHK",
+        "NHK World",
+        "NHK World Japan",
+        "NHK World-Japan",
+        "日本NHK",
+        "NHK世界",
+        "日本放送协会"
+      ]
+    },
+    {
+      "id": "cgtn",
+      "name": "CGTN",
+      "country": "CN",
+      "country_name": "中国",
+      "flag": "🇨🇳",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://hlspackager.akamaized.net/live/DB/CGTN_ENGLISH/HLS/CGTN_ENGLISH.m3u8"
+      ],
+      "aliases": [
+        "CGTN",
+        "中国国际电视台",
+        "中国环球电视网",
+        "CGTN英语"
+      ]
+    },
+    {
+      "id": "cgtn-doc",
+      "name": "CGTN Documentary",
+      "country": "CN",
+      "country_name": "中国",
+      "flag": "🇨🇳",
+      "category": "纪录片",
+      "language": "English",
+      "urls": [
+        "https://hlspackager.akamaized.net/live/DB/CGTN_DOCUMENTARY/HLS/CGTN_DOCUMENTARY.m3u8"
+      ],
+      "aliases": [
+        "CGTN Documentary",
+        "CGTN纪录",
+        "CGTN纪录片",
+        "中国国际电视台纪录"
+      ]
+    },
+    {
+      "id": "bbc-news",
+      "name": "BBC News",
+      "country": "GB",
+      "country_name": "英国",
+      "flag": "🇬🇧",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8"
+      ],
+      "aliases": [
+        "BBC",
+        "BBC News",
+        "BBC新闻",
+        "英国广播公司"
+      ]
+    },
+    {
+      "id": "gb-news",
+      "name": "GB News",
+      "country": "GB",
+      "country_name": "英国",
+      "flag": "🇬🇧",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://hlspackager.akamaized.net/live/DB/GB_NEWS/HLS/GB_NEWS.m3u8"
+      ],
+      "aliases": [
+        "GB News",
+        "GB新闻"
+      ]
+    },
+    {
+      "id": "newsmax2",
+      "name": "Newsmax 2",
+      "country": "US",
+      "country_name": "美国",
+      "flag": "🇺🇸",
+      "category": "新闻/财经",
+      "language": "English",
+      "urls": [
+        "https://nmxlive.akamaized.net/hls/live/529965/Live_1/index.m3u8"
+      ],
+      "aliases": [
+        "Newsmax",
+        "Newsmax 2",
+        "Newsmax2"
+      ]
+    },
+    {
+      "id": "arirang",
+      "name": "Arirang TV",
+      "country": "KR",
+      "country_name": "韩国",
+      "flag": "🇰🇷",
+      "category": "综合",
+      "language": "English/한국어",
+      "urls": [
+        "https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8"
+      ],
+      "aliases": [
+        "Arirang",
+        "Arirang TV",
+        "阿里郎",
+        "韩国阿里郎"
+      ]
+    },
+    {
+      "id": "trt-world",
+      "name": "TRT World",
+      "country": "TR",
+      "country_name": "土耳其",
+      "flag": "🇹🇷",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+        "https://mumbai-edge.smartplaytv.in/TRTWorld/index.m3u8",
+        "https://cdn.pishow.tv/ott/live/266/master.m3u8"
+      ],
+      "aliases": [
+        "TRT",
+        "TRT World",
+        "TRT世界",
+        "土耳其之声"
+      ]
+    },
+    {
+      "id": "ndtv",
+      "name": "NDTV 24x7",
+      "country": "IN",
+      "country_name": "印度",
+      "flag": "🇮🇳",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678/ndtv24x7/master.m3u8"
+      ],
+      "aliases": [
+        "NDTV",
+        "NDTV 24x7",
+        "新德里电视台"
+      ]
+    },
+    {
+      "id": "wion",
+      "name": "WION",
+      "country": "IN",
+      "country_name": "印度",
+      "flag": "🇮🇳",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://d7x8z4yuq42qn.cloudfront.net/index_7.m3u8"
+      ],
+      "aliases": [
+        "WION",
+        "WION新闻"
+      ]
+    },
+    {
+      "id": "cna",
+      "name": "CNA",
+      "country": "SG",
+      "country_name": "新加坡",
+      "flag": "🇸🇬",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8"
+      ],
+      "aliases": [
+        "CNA",
+        "Channel NewsAsia",
+        "亚洲新闻台",
+        "新加坡亚洲新闻台"
+      ]
+    },
+    {
+      "id": "abc-au",
+      "name": "ABC News (Australia)",
+      "country": "AU",
+      "country_name": "澳大利亚",
+      "flag": "🇦🇺",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8"
+      ],
+      "aliases": [
+        "ABC News Australia",
+        "ABC Australia",
+        "澳洲ABC",
+        "澳大利亚广播公司",
+        "ABC新闻"
+      ]
+    },
+    {
+      "id": "cbc-news",
+      "name": "CBC News Network",
+      "country": "CA",
+      "country_name": "加拿大",
+      "flag": "🇨🇦",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://aka-live1050.delivery.roku.com/0c24a9ef-e9c3-485c-bf68-3f1ae5ef3e85/t2-origin/out/v1/live.m3u8"
+      ],
+      "aliases": [
+        "CBC",
+        "CBC News",
+        "CBC News Network",
+        "加拿大广播公司",
+        "加拿大CBC"
+      ]
+    },
+    {
+      "id": "rai-news",
+      "name": "Rai News 24",
+      "country": "IT",
+      "country_name": "意大利",
+      "flag": "🇮🇹",
+      "category": "新闻",
+      "language": "Italiano",
+      "urls": [
+        "https://d3k8wzt41aflvx.cloudfront.net/RAINEWS24/Live.m3u8"
+      ],
+      "aliases": [
+        "Rai News 24",
+        "Rai News",
+        "RAI",
+        "意大利新闻台",
+        "意大利广播电视公司"
+      ]
+    },
+    {
+      "id": "sky-news-arabia",
+      "name": "Sky News Arabia",
+      "country": "AE",
+      "country_name": "阿联酋",
+      "flag": "🇦🇪",
+      "category": "新闻",
+      "language": "العربية",
+      "urls": [
+        "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8"
+      ],
+      "aliases": [
+        "Sky News Arabia",
+        "Sky News",
+        "天空新闻阿拉伯",
+        "阿拉伯天空新闻"
+      ]
+    },
+    {
+      "id": "sabc-news",
+      "name": "SABC News",
+      "country": "ZA",
+      "country_name": "南非",
+      "flag": "🇿🇦",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://sabconetanw.cdn.mangomolo.com/news/smil:news.stream.smil/master.m3u8"
+      ],
+      "aliases": [
+        "SABC",
+        "SABC News",
+        "南非广播公司"
+      ]
+    },
+    {
+      "id": "telesur",
+      "name": "Telesur",
+      "country": "VE",
+      "country_name": "委内瑞拉",
+      "flag": "🇻🇪",
+      "category": "新闻/纪录",
+      "language": "Español",
+      "urls": [
+        "https://mblenmain01.telesur.ultrabase.net/mblivev3/hd/playlist.m3u8",
+        "https://mblenmain01.telesur.ultrabase.net/mblivev3/480p/playlist.m3u8",
+        "https://mblesmain01.telesur.ultrabase.net/mbliveMain/hd/playlist.m3u8"
+      ],
+      "aliases": [
+        "Telesur",
+        "南方电视台",
+        "拉美南方电视台"
+      ]
+    },
+    {
+      "id": "1plus1",
+      "name": "1+1 International",
+      "country": "UA",
+      "country_name": "乌克兰",
+      "flag": "🇺🇦",
+      "category": "综合",
+      "language": "Українська",
+      "urls": [
+        "https://dash2.antik.sk/live/test_one_plus_one_int_tizen/playlist.m3u8"
+      ],
+      "aliases": [
+        "1+1",
+        "1+1 International",
+        "乌克兰1+1",
+        "乌克兰一台"
+      ]
+    },
+    {
+      "id": "tvp-info",
+      "name": "TVP Info",
+      "country": "PL",
+      "country_name": "波兰",
+      "flag": "🇵🇱",
+      "category": "新闻",
+      "language": "Polski",
+      "urls": [
+        "https://dash4.antik.sk/live/test_tvp_info/playlist.m3u8"
+      ],
+      "aliases": [
+        "TVP",
+        "TVP Info",
+        "波兰电视台",
+        "波兰新闻台"
+      ]
+    },
+    {
+      "id": "thai-pbs",
+      "name": "Thai PBS",
+      "country": "TH",
+      "country_name": "泰国",
+      "flag": "🇹🇭",
+      "category": "综合",
+      "language": "ไทย",
+      "urls": [
+        "https://thaipbs-live.cdn.byteark.com/live/playlist.m3u8"
+      ],
+      "aliases": [
+        "Thai PBS",
+        "泰国公共电视台",
+        "泰国PBS"
+      ]
+    },
+    {
+      "id": "tvri",
+      "name": "TVRI",
+      "country": "ID",
+      "country_name": "印度尼西亚",
+      "flag": "🇮🇩",
+      "category": "综合",
+      "language": "Bahasa Indonesia",
+      "urls": [
+        "https://ott-balancer.tvri.go.id/live/eds/Aceh/hls/Aceh.m3u8"
+      ],
+      "aliases": [
+        "TVRI",
+        "印尼国家电视台",
+        "印度尼西亚电视台"
+      ]
+    },
+    {
+      "id": "milenio",
+      "name": "Milenio Television",
+      "country": "MX",
+      "country_name": "墨西哥",
+      "flag": "🇲🇽",
+      "category": "新闻",
+      "language": "Español",
+      "urls": [
+        "https://mdstrm.com/live-stream-playlist/610178c7db32a4112d994650.m3u8"
+      ],
+      "aliases": [
+        "Milenio",
+        "Milenio Television",
+        "墨西哥千禧电视台"
+      ]
+    },
+    {
+      "id": "k24",
+      "name": "K24",
+      "country": "KE",
+      "country_name": "肯尼亚",
+      "flag": "🇰🇪",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://livecdn.premiumfree.tv/afxpstr/K24Backup/index.m3u8"
+      ],
+      "aliases": [
+        "K24",
+        "K24 TV",
+        "肯尼亚K24"
+      ]
+    },
+    {
+      "id": "i24-arabic",
+      "name": "i24NEWS Arabic",
+      "country": "IL",
+      "country_name": "以色列",
+      "flag": "🇮🇱",
+      "category": "新闻",
+      "language": "العربية",
+      "urls": [
+        "https://hlspackager.akamaized.net/live/DB/i24_ARABIC/HLS/i24_ARABIC.m3u8"
+      ],
+      "aliases": [
+        "i24",
+        "i24NEWS",
+        "i24NEWS Arabic",
+        "i24新闻"
+      ]
+    },
+    {
+      "id": "franceinfo",
+      "name": "Franceinfo",
+      "country": "FR",
+      "country_name": "法国",
+      "flag": "🇫🇷",
+      "category": "新闻",
+      "language": "Français",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_info/live.livx/playlist.m3u8"
+      ],
+      "aliases": [
+        "Franceinfo",
+        "法国新闻台",
+        "法国资讯台"
+      ]
+    },
+    {
+      "id": "euronews-en",
+      "name": "Euronews English",
+      "country": "FR",
+      "country_name": "法国",
+      "flag": "🇫🇷",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8"
+      ],
+      "aliases": [
+        "Euronews",
+        "Euronews English",
+        "欧洲新闻",
+        "欧洲新闻台",
+        "欧洲新闻英语"
+      ]
+    },
+    {
+      "id": "africanews-en",
+      "name": "Africanews English",
+      "country": "FR",
+      "country_name": "法国",
+      "flag": "🇫🇷",
+      "category": "新闻",
+      "language": "English",
+      "urls": [
+        "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8"
+      ],
+      "aliases": [
+        "Africanews",
+        "Africanews English",
+        "非洲新闻",
+        "非洲新闻台"
+      ]
+    }
+  ]
+}

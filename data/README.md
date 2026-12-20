@@ -29,6 +29,7 @@ cp data/settings.example.json data/settings.json
 - `data/settings.json`（含 API Key、生图 Key、地图 Key 等）
 - `data/sessions/*.json` 与 `data/stories/*.md`（个人对话记录）
 - `data/*.log`、`data/*.bak*`（错误日志与备份）
+- `data/ssh_known_hosts.json`（SSH 主机公钥指纹记录；不含密码/私钥，但会暴露你连接过哪些主机）
 - `static/assets/uploads/`、`static/assets/audio/`、运行期生成的背景图
 - `runtime/`（便携 Python；不随源码仓库分发）
 

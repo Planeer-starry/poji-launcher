@@ -1,0 +1,1318 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-20",
+  "note": "本地精选电台，全部为公开网络直链；仅用于个人学习与收听，版权归各广播机构。在线搜索由 Radio Browser 提供。",
+  "countries": [
+    {
+      "code": "US",
+      "name": "United States",
+      "name_zh": "美国",
+      "flag": "🇺🇸",
+      "aliases": [
+        "us",
+        "usa",
+        "america",
+        "美国",
+        "美利坚"
+      ]
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom",
+      "name_zh": "英国",
+      "flag": "🇬🇧",
+      "aliases": [
+        "uk",
+        "britain",
+        "england",
+        "英国",
+        "大不列颠"
+      ]
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "name_zh": "法国",
+      "flag": "🇫🇷",
+      "aliases": [
+        "fr",
+        "法国",
+        "法兰西"
+      ]
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "name_zh": "德国",
+      "flag": "🇩🇪",
+      "aliases": [
+        "de",
+        "germany",
+        "deutschland",
+        "德国"
+      ]
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "name_zh": "西班牙",
+      "flag": "🇪🇸",
+      "aliases": [
+        "es",
+        "spain",
+        "espana",
+        "西班牙"
+      ]
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "name_zh": "意大利",
+      "flag": "🇮🇹",
+      "aliases": [
+        "it",
+        "italy",
+        "italia",
+        "意大利"
+      ]
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands",
+      "name_zh": "荷兰",
+      "flag": "🇳🇱",
+      "aliases": [
+        "nl",
+        "netherlands",
+        "holland",
+        "荷兰"
+      ]
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "name_zh": "瑞士",
+      "flag": "🇨🇭",
+      "aliases": [
+        "ch",
+        "switzerland",
+        "schweiz",
+        "瑞士"
+      ]
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "name_zh": "加拿大",
+      "flag": "🇨🇦",
+      "aliases": [
+        "ca",
+        "canada",
+        "加拿大"
+      ]
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "name_zh": "澳大利亚",
+      "flag": "🇦🇺",
+      "aliases": [
+        "au",
+        "australia",
+        "澳洲",
+        "澳大利亚"
+      ]
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "name_zh": "新西兰",
+      "flag": "🇳🇿",
+      "aliases": [
+        "nz",
+        "new zealand",
+        "新西兰"
+      ]
+    },
+    {
+      "code": "JP",
+      "name": "Japan",
+      "name_zh": "日本",
+      "flag": "🇯🇵",
+      "aliases": [
+        "jp",
+        "japan",
+        "日本"
+      ]
+    },
+    {
+      "code": "KR",
+      "name": "South Korea",
+      "name_zh": "韩国",
+      "flag": "🇰🇷",
+      "aliases": [
+        "kr",
+        "korea",
+        "south korea",
+        "韩国"
+      ]
+    },
+    {
+      "code": "CN",
+      "name": "China",
+      "name_zh": "中国",
+      "flag": "🇨🇳",
+      "aliases": [
+        "cn",
+        "china",
+        "中国"
+      ]
+    },
+    {
+      "code": "TW",
+      "name": "Taiwan",
+      "name_zh": "台湾",
+      "flag": "🇹🇼",
+      "aliases": [
+        "tw",
+        "taiwan",
+        "台湾"
+      ]
+    },
+    {
+      "code": "HK",
+      "name": "Hong Kong",
+      "name_zh": "香港",
+      "flag": "🇭🇰",
+      "aliases": [
+        "hk",
+        "hong kong",
+        "香港"
+      ]
+    },
+    {
+      "code": "IN",
+      "name": "India",
+      "name_zh": "印度",
+      "flag": "🇮🇳",
+      "aliases": [
+        "in",
+        "india",
+        "印度"
+      ]
+    },
+    {
+      "code": "BR",
+      "name": "Brazil",
+      "name_zh": "巴西",
+      "flag": "🇧🇷",
+      "aliases": [
+        "br",
+        "brazil",
+        "brasil",
+        "巴西"
+      ]
+    },
+    {
+      "code": "MX",
+      "name": "Mexico",
+      "name_zh": "墨西哥",
+      "flag": "🇲🇽",
+      "aliases": [
+        "mx",
+        "mexico",
+        "墨西哥"
+      ]
+    },
+    {
+      "code": "AR",
+      "name": "Argentina",
+      "name_zh": "阿根廷",
+      "flag": "🇦🇷",
+      "aliases": [
+        "ar",
+        "argentina",
+        "阿根廷"
+      ]
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "name_zh": "南非",
+      "flag": "🇿🇦",
+      "aliases": [
+        "za",
+        "south africa",
+        "南非"
+      ]
+    },
+    {
+      "code": "EG",
+      "name": "Egypt",
+      "name_zh": "埃及",
+      "flag": "🇪🇬",
+      "aliases": [
+        "eg",
+        "egypt",
+        "埃及"
+      ]
+    },
+    {
+      "code": "RU",
+      "name": "Russia",
+      "name_zh": "俄罗斯",
+      "flag": "🇷🇺",
+      "aliases": [
+        "ru",
+        "russia",
+        "俄罗斯"
+      ]
+    },
+    {
+      "code": "UA",
+      "name": "Ukraine",
+      "name_zh": "乌克兰",
+      "flag": "🇺🇦",
+      "aliases": [
+        "ua",
+        "ukraine",
+        "乌克兰"
+      ]
+    },
+    {
+      "code": "PL",
+      "name": "Poland",
+      "name_zh": "波兰",
+      "flag": "🇵🇱",
+      "aliases": [
+        "pl",
+        "poland",
+        "波兰"
+      ]
+    },
+    {
+      "code": "TR",
+      "name": "Turkey",
+      "name_zh": "土耳其",
+      "flag": "🇹🇷",
+      "aliases": [
+        "tr",
+        "turkey",
+        "turkiye",
+        "土耳其"
+      ]
+    },
+    {
+      "code": "SA",
+      "name": "Saudi Arabia",
+      "name_zh": "沙特阿拉伯",
+      "flag": "🇸🇦",
+      "aliases": [
+        "sa",
+        "saudi",
+        "saudi arabia",
+        "沙特",
+        "沙特阿拉伯"
+      ]
+    },
+    {
+      "code": "AE",
+      "name": "United Arab Emirates",
+      "name_zh": "阿联酋",
+      "flag": "🇦🇪",
+      "aliases": [
+        "ae",
+        "uae",
+        "emirates",
+        "阿联酋"
+      ]
+    },
+    {
+      "code": "IL",
+      "name": "Israel",
+      "name_zh": "以色列",
+      "flag": "🇮🇱",
+      "aliases": [
+        "il",
+        "israel",
+        "以色列"
+      ]
+    },
+    {
+      "code": "ID",
+      "name": "Indonesia",
+      "name_zh": "印度尼西亚",
+      "flag": "🇮🇩",
+      "aliases": [
+        "id",
+        "indonesia",
+        "印尼",
+        "印度尼西亚"
+      ]
+    },
+    {
+      "code": "TH",
+      "name": "Thailand",
+      "name_zh": "泰国",
+      "flag": "🇹🇭",
+      "aliases": [
+        "th",
+        "thailand",
+        "泰国"
+      ]
+    },
+    {
+      "code": "VN",
+      "name": "Vietnam",
+      "name_zh": "越南",
+      "flag": "🇻🇳",
+      "aliases": [
+        "vn",
+        "vietnam",
+        "越南"
+      ]
+    },
+    {
+      "code": "MY",
+      "name": "Malaysia",
+      "name_zh": "马来西亚",
+      "flag": "🇲🇾",
+      "aliases": [
+        "my",
+        "malaysia",
+        "马来西亚"
+      ]
+    },
+    {
+      "code": "PH",
+      "name": "Philippines",
+      "name_zh": "菲律宾",
+      "flag": "🇵🇭",
+      "aliases": [
+        "ph",
+        "philippines",
+        "菲律宾"
+      ]
+    },
+    {
+      "code": "SG",
+      "name": "Singapore",
+      "name_zh": "新加坡",
+      "flag": "🇸🇬",
+      "aliases": [
+        "sg",
+        "singapore",
+        "新加坡"
+      ]
+    },
+    {
+      "code": "SE",
+      "name": "Sweden",
+      "name_zh": "瑞典",
+      "flag": "🇸🇪",
+      "aliases": [
+        "se",
+        "sweden",
+        "瑞典"
+      ]
+    },
+    {
+      "code": "NO",
+      "name": "Norway",
+      "name_zh": "挪威",
+      "flag": "🇳🇴",
+      "aliases": [
+        "no",
+        "norway",
+        "挪威"
+      ]
+    },
+    {
+      "code": "DK",
+      "name": "Denmark",
+      "name_zh": "丹麦",
+      "flag": "🇩🇰",
+      "aliases": [
+        "dk",
+        "denmark",
+        "丹麦"
+      ]
+    },
+    {
+      "code": "FI",
+      "name": "Finland",
+      "name_zh": "芬兰",
+      "flag": "🇫🇮",
+      "aliases": [
+        "fi",
+        "finland",
+        "芬兰"
+      ]
+    },
+    {
+      "code": "IE",
+      "name": "Ireland",
+      "name_zh": "爱尔兰",
+      "flag": "🇮🇪",
+      "aliases": [
+        "ie",
+        "ireland",
+        "爱尔兰"
+      ]
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "name_zh": "葡萄牙",
+      "flag": "🇵🇹",
+      "aliases": [
+        "pt",
+        "portugal",
+        "葡萄牙"
+      ]
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "name_zh": "比利时",
+      "flag": "🇧🇪",
+      "aliases": [
+        "be",
+        "belgium",
+        "比利时"
+      ]
+    },
+    {
+      "code": "AT",
+      "name": "Austria",
+      "name_zh": "奥地利",
+      "flag": "🇦🇹",
+      "aliases": [
+        "at",
+        "austria",
+        "奥地利"
+      ]
+    },
+    {
+      "code": "CZ",
+      "name": "Czechia",
+      "name_zh": "捷克",
+      "flag": "🇨🇿",
+      "aliases": [
+        "cz",
+        "czech",
+        "czechia",
+        "捷克"
+      ]
+    },
+    {
+      "code": "GR",
+      "name": "Greece",
+      "name_zh": "希腊",
+      "flag": "🇬🇷",
+      "aliases": [
+        "gr",
+        "greece",
+        "希腊"
+      ]
+    },
+    {
+      "code": "HU",
+      "name": "Hungary",
+      "name_zh": "匈牙利",
+      "flag": "🇭🇺",
+      "aliases": [
+        "hu",
+        "hungary",
+        "匈牙利"
+      ]
+    },
+    {
+      "code": "RO",
+      "name": "Romania",
+      "name_zh": "罗马尼亚",
+      "flag": "🇷🇴",
+      "aliases": [
+        "ro",
+        "romania",
+        "罗马尼亚"
+      ]
+    },
+    {
+      "code": "CL",
+      "name": "Chile",
+      "name_zh": "智利",
+      "flag": "🇨🇱",
+      "aliases": [
+        "cl",
+        "chile",
+        "智利"
+      ]
+    },
+    {
+      "code": "CO",
+      "name": "Colombia",
+      "name_zh": "哥伦比亚",
+      "flag": "🇨🇴",
+      "aliases": [
+        "co",
+        "colombia",
+        "哥伦比亚"
+      ]
+    },
+    {
+      "code": "PE",
+      "name": "Peru",
+      "name_zh": "秘鲁",
+      "flag": "🇵🇪",
+      "aliases": [
+        "pe",
+        "peru",
+        "秘鲁"
+      ]
+    },
+    {
+      "code": "NG",
+      "name": "Nigeria",
+      "name_zh": "尼日利亚",
+      "flag": "🇳🇬",
+      "aliases": [
+        "ng",
+        "nigeria",
+        "尼日利亚"
+      ]
+    },
+    {
+      "code": "KE",
+      "name": "Kenya",
+      "name_zh": "肯尼亚",
+      "flag": "🇰🇪",
+      "aliases": [
+        "ke",
+        "kenya",
+        "肯尼亚"
+      ]
+    },
+    {
+      "code": "PK",
+      "name": "Pakistan",
+      "name_zh": "巴基斯坦",
+      "flag": "🇵🇰",
+      "aliases": [
+        "pk",
+        "pakistan",
+        "巴基斯坦"
+      ]
+    },
+    {
+      "code": "BD",
+      "name": "Bangladesh",
+      "name_zh": "孟加拉国",
+      "flag": "🇧🇩",
+      "aliases": [
+        "bd",
+        "bangladesh",
+        "孟加拉",
+        "孟加拉国"
+      ]
+    },
+    {
+      "code": "LK",
+      "name": "Sri Lanka",
+      "name_zh": "斯里兰卡",
+      "flag": "🇱🇰",
+      "aliases": [
+        "lk",
+        "sri lanka",
+        "斯里兰卡"
+      ]
+    },
+    {
+      "code": "NP",
+      "name": "Nepal",
+      "name_zh": "尼泊尔",
+      "flag": "🇳🇵",
+      "aliases": [
+        "np",
+        "nepal",
+        "尼泊尔"
+      ]
+    },
+    {
+      "code": "MM",
+      "name": "Myanmar",
+      "name_zh": "缅甸",
+      "flag": "🇲🇲",
+      "aliases": [
+        "mm",
+        "myanmar",
+        "burma",
+        "缅甸"
+      ]
+    },
+    {
+      "code": "KH",
+      "name": "Cambodia",
+      "name_zh": "柬埔寨",
+      "flag": "🇰🇭",
+      "aliases": [
+        "kh",
+        "cambodia",
+        "柬埔寨"
+      ]
+    },
+    {
+      "code": "MN",
+      "name": "Mongolia",
+      "name_zh": "蒙古",
+      "flag": "🇲🇳",
+      "aliases": [
+        "mn",
+        "mongolia",
+        "蒙古"
+      ]
+    },
+    {
+      "code": "KZ",
+      "name": "Kazakhstan",
+      "name_zh": "哈萨克斯坦",
+      "flag": "🇰🇿",
+      "aliases": [
+        "kz",
+        "kazakhstan",
+        "哈萨克斯坦"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "id": "news",
+      "label": "新闻",
+      "aliases": [
+        "news",
+        "新闻",
+        "资讯",
+        "时事"
+      ]
+    },
+    {
+      "id": "talk",
+      "label": "谈话",
+      "aliases": [
+        "talk",
+        "谈话",
+        "脱口秀",
+        "访谈"
+      ]
+    },
+    {
+      "id": "world",
+      "label": "世界",
+      "aliases": [
+        "world",
+        "世界",
+        "国际"
+      ]
+    },
+    {
+      "id": "jazz",
+      "label": "爵士",
+      "aliases": [
+        "jazz",
+        "爵士",
+        "爵士乐"
+      ]
+    },
+    {
+      "id": "classical",
+      "label": "古典",
+      "aliases": [
+        "classical",
+        "古典",
+        "古典音乐"
+      ]
+    },
+    {
+      "id": "rock",
+      "label": "摇滚",
+      "aliases": [
+        "rock",
+        "摇滚"
+      ]
+    },
+    {
+      "id": "pop",
+      "label": "流行",
+      "aliases": [
+        "pop",
+        "流行",
+        "流行音乐"
+      ]
+    },
+    {
+      "id": "electronic",
+      "label": "电子",
+      "aliases": [
+        "electronic",
+        "electronica",
+        "电子",
+        "电音"
+      ]
+    },
+    {
+      "id": "ambient",
+      "label": "氛围",
+      "aliases": [
+        "ambient",
+        "氛围",
+        "环境音乐",
+        "chillout",
+        "轻音乐"
+      ]
+    },
+    {
+      "id": "indie",
+      "label": "独立",
+      "aliases": [
+        "indie",
+        "独立",
+        "独立音乐"
+      ]
+    },
+    {
+      "id": "folk",
+      "label": "民谣",
+      "aliases": [
+        "folk",
+        "民谣",
+        "民歌"
+      ]
+    },
+    {
+      "id": "hiphop",
+      "label": "嘻哈",
+      "aliases": [
+        "hiphop",
+        "hip-hop",
+        "嘻哈",
+        "说唱"
+      ]
+    },
+    {
+      "id": "oldies",
+      "label": "老歌",
+      "aliases": [
+        "oldies",
+        "oldies",
+        "老歌",
+        "怀旧"
+      ]
+    },
+    {
+      "id": "blues",
+      "label": "蓝调",
+      "aliases": [
+        "blues",
+        "蓝调",
+        "布鲁斯"
+      ]
+    },
+    {
+      "id": "country",
+      "label": "乡村",
+      "aliases": [
+        "country",
+        "乡村",
+        "乡村音乐"
+      ]
+    },
+    {
+      "id": "latin",
+      "label": "拉丁",
+      "aliases": [
+        "latin",
+        "拉丁",
+        "拉丁音乐"
+      ]
+    },
+    {
+      "id": "reggae",
+      "label": "雷鬼",
+      "aliases": [
+        "reggae",
+        "雷鬼"
+      ]
+    },
+    {
+      "id": "metal",
+      "label": "金属",
+      "aliases": [
+        "metal",
+        "金属",
+        "重金属"
+      ]
+    },
+    {
+      "id": "rnb",
+      "label": "节奏布鲁斯",
+      "aliases": [
+        "rnb",
+        "r&b",
+        "节奏布鲁斯"
+      ]
+    },
+    {
+      "id": "soul",
+      "label": "灵魂乐",
+      "aliases": [
+        "soul",
+        "灵魂乐"
+      ]
+    },
+    {
+      "id": "funk",
+      "label": "放克",
+      "aliases": [
+        "funk",
+        "放克"
+      ]
+    },
+    {
+      "id": "bollywood",
+      "label": "宝莱坞",
+      "aliases": [
+        "bollywood",
+        "宝莱坞",
+        "印度电影"
+      ]
+    },
+    {
+      "id": "anime",
+      "label": "二次元",
+      "aliases": [
+        "anime",
+        "二次元",
+        "动漫"
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "体育",
+      "aliases": [
+        "sports",
+        "体育"
+      ]
+    },
+    {
+      "id": "culture",
+      "label": "文化",
+      "aliases": [
+        "culture",
+        "文化",
+        "艺术"
+      ]
+    },
+    {
+      "id": "eclectic",
+      "label": "综合",
+      "aliases": [
+        "eclectic",
+        "综合",
+        "精选",
+        "混搭"
+      ]
+    },
+    {
+      "id": "public",
+      "label": "公共广播",
+      "aliases": [
+        "public radio",
+        "public",
+        "公共广播",
+        "公共电台"
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "bbc-ws",
+      "name": "BBC World Service",
+      "aliases": [
+        "bbc",
+        "bbc world service",
+        "英国广播公司",
+        "bbc国际台",
+        "bbc国际频道"
+      ],
+      "country": "GB",
+      "language": "English",
+      "tags": [
+        "news",
+        "talk",
+        "world"
+      ],
+      "url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+      "codec": "MP3",
+      "bitrate": 56,
+      "homepage": "https://www.bbc.co.uk/worldserviceradio",
+      "desc": "英国广播公司国际台，全球新闻与专题。"
+    },
+    {
+      "id": "npr",
+      "name": "NPR 24 Hour Program Stream",
+      "aliases": [
+        "npr",
+        "美国国家公共电台",
+        "美国公共广播",
+        "national public radio"
+      ],
+      "country": "US",
+      "language": "English",
+      "tags": [
+        "news",
+        "talk",
+        "public"
+      ],
+      "url": "http://npr-ice.streamguys1.com/live.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "homepage": "https://www.npr.org/",
+      "desc": "美国国家公共电台 24 小时节目流。"
+    },
+    {
+      "id": "kexp",
+      "name": "KEXP 90.3 Seattle",
+      "aliases": [
+        "kexp",
+        "西雅图kexp"
+      ],
+      "country": "US",
+      "language": "English",
+      "tags": [
+        "indie",
+        "rock",
+        "eclectic"
+      ],
+      "url": "http://live-aacplus-64.kexp.org/kexp64.aac",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "homepage": "https://www.kexp.org/",
+      "desc": "西雅图独立音乐电台，发现新声音。"
+    },
+    {
+      "id": "somafm-groove",
+      "name": "SomaFM Groove Salad",
+      "aliases": [
+        "somafm",
+        "groove salad",
+        "soma fm"
+      ],
+      "country": "US",
+      "language": "English",
+      "tags": [
+        "ambient",
+        "electronic",
+        "eclectic"
+      ],
+      "url": "https://ice1.somafm.com/groovesalad-128-mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/groovesalad/",
+      "desc": "SomaFM 氛围/缓拍电子频道。"
+    },
+    {
+      "id": "radioparadise",
+      "name": "Radio Paradise Main Mix",
+      "aliases": [
+        "radio paradise",
+        "radioparadise",
+        "天堂电台"
+      ],
+      "country": "US",
+      "language": "English",
+      "tags": [
+        "eclectic",
+        "rock",
+        "indie"
+      ],
+      "url": "http://stream.radioparadise.com/aac-128",
+      "codec": "AAC",
+      "bitrate": 128,
+      "homepage": "https://radioparadise.com/",
+      "desc": "由听众资助的混搭音乐电台。"
+    },
+    {
+      "id": "wqxr",
+      "name": "WQXR New York",
+      "aliases": [
+        "wqxr",
+        "纽约古典电台",
+        "纽约公共电台"
+      ],
+      "country": "US",
+      "language": "English",
+      "tags": [
+        "classical"
+      ],
+      "url": "http://stream.wqxr.org/wqxr",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.wqxr.org/",
+      "desc": "纽约古典音乐公共电台。"
+    },
+    {
+      "id": "jazz24",
+      "name": "Jazz24",
+      "aliases": [
+        "jazz24",
+        "jazz 24"
+      ],
+      "country": "US",
+      "language": "English",
+      "tags": [
+        "jazz"
+      ],
+      "url": "https://knkx-live-a.edge.audiocdn.com/6285_128k",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.jazz24.org/",
+      "desc": "24 小时爵士乐。"
+    },
+    {
+      "id": "rfi-en",
+      "name": "RFI English",
+      "aliases": [
+        "rfi",
+        "rfi english",
+        "法国国际广播电台",
+        "法国国际台"
+      ],
+      "country": "FR",
+      "language": "English",
+      "tags": [
+        "news",
+        "world",
+        "talk"
+      ],
+      "url": "https://rfienanglais64k.ice.infomaniak.ch/rfienanglais-64.mp3",
+      "codec": "MP3",
+      "bitrate": 64,
+      "homepage": "https://www.rfi.fr/en/",
+      "desc": "法国国际广播电台英语频道。"
+    },
+    {
+      "id": "rfi-monde",
+      "name": "RFI Monde",
+      "aliases": [
+        "rfi monde",
+        "rfi 法语",
+        "法国国际广播"
+      ],
+      "country": "FR",
+      "language": "French",
+      "tags": [
+        "news",
+        "world",
+        "talk"
+      ],
+      "url": "https://rfimonde64k.ice.infomaniak.ch/rfimonde-64.mp3",
+      "codec": "MP3",
+      "bitrate": 64,
+      "homepage": "https://www.rfi.fr/",
+      "desc": "法国国际广播电台法语世界频道。"
+    },
+    {
+      "id": "dlf",
+      "name": "Deutschlandfunk",
+      "aliases": [
+        "deutschlandfunk",
+        "dlf",
+        "德国广播电台",
+        "德国电台"
+      ],
+      "country": "DE",
+      "language": "German",
+      "tags": [
+        "news",
+        "talk",
+        "culture"
+      ],
+      "url": "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.deutschlandfunk.de/",
+      "desc": "德国公共广播电台，新闻与文化。"
+    },
+    {
+      "id": "swiss-jazz",
+      "name": "Radio Swiss Jazz",
+      "aliases": [
+        "radio swiss jazz",
+        "swiss jazz",
+        "瑞士爵士电台"
+      ],
+      "country": "CH",
+      "language": "German",
+      "tags": [
+        "jazz"
+      ],
+      "url": "http://stream.srg-ssr.ch/srgssr/rsj/aac/96",
+      "codec": "AAC",
+      "bitrate": 96,
+      "homepage": "https://www.radioswissjazz.ch/",
+      "desc": "瑞士爵士电台，全天爵士。"
+    },
+    {
+      "id": "npo1",
+      "name": "NPO Radio 1",
+      "aliases": [
+        "npo radio 1",
+        "npo1",
+        "荷兰电台1台",
+        "荷兰广播1台"
+      ],
+      "country": "NL",
+      "language": "Dutch",
+      "tags": [
+        "news",
+        "talk"
+      ],
+      "url": "http://icecast.omroep.nl/radio1-bb-mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.nporadio1.nl/",
+      "desc": "荷兰公共广播新闻与谈话电台。"
+    },
+    {
+      "id": "rai1",
+      "name": "RAI Radio 1",
+      "aliases": [
+        "rai radio 1",
+        "rai1",
+        "意大利广播1台",
+        "意大利电台1台"
+      ],
+      "country": "IT",
+      "language": "Italian",
+      "tags": [
+        "news",
+        "talk"
+      ],
+      "url": "http://icestreaming.rai.it/1.mp3",
+      "codec": "MP3",
+      "bitrate": 256,
+      "homepage": "https://www.raiplaysound.it/radio1",
+      "desc": "意大利公共广播电台新闻综合频道。"
+    },
+    {
+      "id": "rne-clasica",
+      "name": "Radio Clásica (RNE)",
+      "aliases": [
+        "radio clasica",
+        "radio clásica",
+        "rne",
+        "西班牙古典电台",
+        "西班牙国家电台"
+      ],
+      "country": "ES",
+      "language": "Spanish",
+      "tags": [
+        "classical",
+        "culture"
+      ],
+      "url": "https://dispatcher.rndfnk.com/crtve/rnerc/main/mp3/high",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.rtve.es/radio/radioclasica/",
+      "desc": "西班牙国家广播电台古典音乐频道。"
+    },
+    {
+      "id": "abc-rn",
+      "name": "ABC Radio National",
+      "aliases": [
+        "abc radio national",
+        "abc rn",
+        "abc",
+        "澳大利亚广播公司",
+        "澳洲广播电台"
+      ],
+      "country": "AU",
+      "language": "English",
+      "tags": [
+        "news",
+        "culture",
+        "talk"
+      ],
+      "url": "http://abc.streamguys1.com/live/rnnsw/icecast.audio",
+      "codec": "AAC+",
+      "bitrate": 56,
+      "homepage": "https://www.abc.net.au/radionational/",
+      "desc": "澳大利亚广播公司新闻、文化与深度节目。"
+    },
+    {
+      "id": "cbc-r1",
+      "name": "CBC Radio One",
+      "aliases": [
+        "cbc radio one",
+        "cbc radio 1",
+        "cbc",
+        "加拿大广播公司"
+      ],
+      "country": "CA",
+      "language": "English",
+      "tags": [
+        "news",
+        "talk",
+        "public"
+      ],
+      "url": "https://26183.live.streamtheworld.com/CBOFM_CBC_SC",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.cbc.ca/radio/",
+      "desc": "加拿大广播公司新闻与公共事务。"
+    },
+    {
+      "id": "mirchi",
+      "name": "Radio Mirchi",
+      "aliases": [
+        "radio mirchi",
+        "mirchi",
+        "印度 mirchi",
+        "印度电台"
+      ],
+      "country": "IN",
+      "language": "Hindi",
+      "tags": [
+        "bollywood",
+        "pop",
+        "world"
+      ],
+      "url": "http://162.244.80.118:9460/stream.mp3",
+      "codec": "MP3",
+      "bitrate": 64,
+      "homepage": "https://www.radiomirchi.com/",
+      "desc": "印度宝莱坞与流行音乐电台。"
+    },
+    {
+      "id": "rna-folk",
+      "name": "Radio Nacional Folklorica",
+      "aliases": [
+        "radio nacional folklorica",
+        "radio nacional",
+        "阿根廷民谣电台",
+        "阿根廷国家电台"
+      ],
+      "country": "AR",
+      "language": "Spanish",
+      "tags": [
+        "folk",
+        "world"
+      ],
+      "url": "http://sa.mp3.icecast.magma.edge-access.net:7200/sc_rad38",
+      "codec": "MP3",
+      "bitrate": 160,
+      "homepage": "https://www.radionacional.com.ar/",
+      "desc": "阿根廷国家广播电台民谣频道。"
+    }
+  ]
+}

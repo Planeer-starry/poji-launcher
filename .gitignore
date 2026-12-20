@@ -24,6 +24,7 @@ data/errors.log
 data/dsml-errors.log
 data/*.log
 data/*.bak*
+data/ssh_known_hosts.json
 !data/sessions/.gitkeep
 !data/stories/.gitkeep
 !data/settings.example.json

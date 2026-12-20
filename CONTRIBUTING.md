@@ -20,7 +20,10 @@ python -m py_compile app.py image_crawler.py
 python -m unittest discover -s tests -v
 ```
 
-- 改前端时请手动回归：单角色对话、双角色同屏/对话对象选择、高级积木（拖动/运行）、滤镜预设与自定义上传、AI 生成回退。
+- 改前端时请手动回归：单角色对话、双角色同屏/对话对象选择、高级积木（拖动/运行）、滤镜预设与自定义上传、AI 生成回退、MIDI 导入/编曲/播放/导出、电视频道点台/换台与代理播放、电台搜索/国家标签筛选/播放/换台/角色点台、SSH 密码/密钥/Agent 连接、主机指纹确认与变更拦截、命令执行/超时/断开/关闭清理。
+- 改 SSH 功能时请额外确认：密码、私钥、口令不会写入 `localStorage`、日志、`widget_state`/系统提示块或 `data/`（会话/故事落盘前必须打码）；角色动作中的凭据必须来自当前用户消息（`filter_ssh_action_credentials`），不能复用历史/远程输出；主机指纹不匹配会拒绝连接；输出上限与超时生效；关闭窗口后服务端会话已断开；角色登录与“看看磁盘/执行 …”等已连接命令均可触发 `ssh.run`。
+- 新增或替换电视频道时，请实际测试清单、分片与浏览器 HLS 播放，并把可连接的源写入 `static/assets/tv/channels.json`（同时更新 README 中的数量与日期）。
+- 新增或替换电台时，请实际测试直链与浏览器播放，并更新 `static/assets/radio/stations.json`（国家/标签/别名）；在线搜索结果来自 Radio Browser，若发现某些源普遍失效可在前端过滤或向 Radio Browser 反馈。
 - 改后端时请实际调用相关接口，确认无密钥/无网络时能给出清晰错误而不是崩溃。
 - 不要提交 `data/settings.json`、会话、日志、`runtime/` 或任何真实 API Key；`.gitignore` 已做默认保护。
 

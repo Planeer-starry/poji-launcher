@@ -1,3 +1,5 @@
-﻿pyautogui>=0.9.54
+pyautogui>=0.9.54
 pyperclip>=1.8.2
 rapidocr_onnxruntime>=1.3.0
+# SSH 连接小组件（密码/私钥/Agent 连接与命令执行）；不安装则仅 SSH 小组件不可用
+paramiko>=3.4
