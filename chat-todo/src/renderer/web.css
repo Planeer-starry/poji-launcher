@@ -1,0 +1,65 @@
+.browser-mode {
+  --paper: #f5f7fa;
+  --paper-light: #ffffff;
+  --paper-white: #ffffff;
+  --ink: #172033;
+  --ink-soft: #526176;
+  --muted: #526176;
+  --line: #e2e8f0;
+  --line-strong: #cad4e2;
+  --vermilion: #2457d6;
+  --vermilion-soft: #e8efff;
+  --gold: #526176;
+  --gold-soft: #e8efff;
+  --serif: var(--sans);
+  --shadow: 0 12px 36px rgba(23, 32, 51, 0.1);
+  --shadow-soft: 0 4px 12px rgba(23, 32, 51, 0.05);
+}
+
+.browser-mode .app-shell { grid-template-columns: 208px minmax(0, 1fr); }
+.browser-mode .sidebar {
+  background: var(--paper);
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+  padding: 20px 12px;
+}
+.browser-mode .sidebar::after { content: none; }
+.browser-mode .brand { padding: 0 8px 16px; margin-bottom: 12px; border-color: var(--line); }
+.browser-mode .brand__name { font-size: 17px; letter-spacing: normal; }
+.browser-mode .brand__seal { width: 30px; height: 30px; font-size: 15px; box-shadow: none; transform: none; }
+.browser-mode .nav-item { color: var(--ink-soft); letter-spacing: normal; }
+.browser-mode .nav-item:hover, .browser-mode .nav-item.is-active { color: #1745a9; background: var(--vermilion-soft); }
+.browser-mode .nav-item.is-active::before { left: 0; background: var(--vermilion); }
+.browser-mode .nav-item em { color: #1745a9; background: #dce7ff; }
+.browser-mode .poji-return { text-decoration: none; }
+.browser-mode .topbar { align-items: center; border-bottom: 1px solid var(--line); padding: 16px 24px; }
+.browser-mode .topbar h1 { font-size: 24px; letter-spacing: normal; }
+.browser-mode .workspace, .browser-mode .setup-head, .browser-mode .boot-screen { background: white; }
+.browser-mode .main-scroll { padding: 20px 24px; }
+.browser-mode .panel, .browser-mode .group-settings { background: white; box-shadow: none; border-radius: 8px; }
+.browser-mode .btn { transition: background 140ms ease; }
+.browser-mode .btn--ink, .browser-mode .btn--primary { color: white; background: var(--vermilion); box-shadow: none; }
+.browser-mode .btn--ink:hover:not(:disabled), .browser-mode .btn--primary:hover:not(:disabled) { background: #1d46ad; transform: none; }
+.browser-mode .todo-list { gap: 0; }
+.browser-mode .todo-card { background: white; border-width: 0 0 1px; border-radius: 0; padding: 14px 9px; }
+.browser-mode .todo-card:hover, .browser-mode .todo-card:focus-visible { background: var(--vermilion-soft); box-shadow: none; transform: none; }
+.browser-mode .todo-card__index { display: none; }
+.browser-mode .todo-card__title { font-size: 15px; }
+.browser-mode .drawer { width: min(360px, 94vw); }
+.browser-mode .drawer__body h2 { font-size: 22px; }
+.poji-embed .sidebar { background: #f1f7fa; }
+.poji-embed .topbar { min-height: 57px; padding-block: 10px; }
+
+@media (min-width: 1120px) {
+  .browser-mode .app-shell.has-todo-detail { grid-template-columns: 208px minmax(0, 1fr) 360px; }
+  .browser-mode .has-todo-detail .home-grid { grid-template-columns: 1fr; }
+  .browser-mode .drawer-overlay { background: transparent; }
+  .browser-mode .drawer { border-left: 1px solid var(--line); box-shadow: none; }
+}
+
+@media (max-width: 760px) {
+  .browser-mode .app-shell { grid-template-columns: 62px minmax(0, 1fr); }
+  .browser-mode .sidebar { padding-inline: 7px; }
+  .browser-mode .topbar { align-items: flex-start; gap: 12px; }
+  .browser-mode .main-scroll, .browser-mode .topbar { padding-inline: 12px; }
+}

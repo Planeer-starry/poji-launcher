@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+release-web/
+resources/astrbot/
+resources/llama/
+resources/wecom-sdk/*.dll
+data/
+*.log
+.pytest_cache/
+__pycache__/
+*.pyc
+*.tsbuildinfo

@@ -7,7 +7,7 @@
   <title>Poji launcher · AI 角色对话引擎</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/css/aero.css?v=20261220b">
+<link rel="stylesheet" href="/css/aero.css?v=20261221-todo">
 <link rel="stylesheet" href="/css/advanced.css?v=20261220c">
 <link rel="stylesheet" href="/css/filters.css?v=20261220c">
 <link rel="stylesheet" href="/css/widgets.css?v=20261221g">
@@ -98,6 +98,7 @@
         <button class="rail-item" type="button" data-page="memory"><svg class="icon"><use href="#i-book"/></svg><span>记忆</span></button>
         <button class="rail-item" type="button" data-page="map"><svg class="icon"><use href="#i-map"/></svg><span>地点</span></button>
         <button class="rail-item" type="button" data-page="gallery"><svg class="icon"><use href="#i-image"/></svg><span>图库</span></button>
+        <button class="rail-item" type="button" data-page="chat-todo"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>聊天待办</span></button>
       </nav>
       <div class="rail-foot">
         <button class="rail-item" type="button" id="settingsButton"><svg class="icon"><use href="#i-settings"/></svg><span>设置</span></button>
@@ -122,6 +123,18 @@
       </header>
 
       <div class="page-stack">
+        <section class="page page--chat-todo" data-page-panel="chat-todo" aria-label="聊天待办">
+          <div class="chat-todo-connecting" id="chatTodoConnection">
+            <div class="chat-todo-connecting__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></div>
+            <h1>聊天待办</h1>
+            <p id="chatTodoStatus" role="status">正在启动或连接聊天待办…</p>
+            <div class="chat-todo-connecting__actions" id="chatTodoActions" hidden>
+              <button class="chat-todo-action chat-todo-action--primary" type="button" id="chatTodoRetry">重新连接</button>
+              <a class="chat-todo-action" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">在新标签页打开</a>
+            </div>
+          </div>
+          <iframe id="chatTodoFrame" class="chat-todo-frame" title="本机聊天待办" sandbox="allow-scripts allow-same-origin" referrerpolicy="origin" hidden></iframe>
+        </section>
         <section class="page page--chat is-active" data-page-panel="chat">
           <div class="chat-layout">
             <div class="stage-column">
@@ -553,7 +566,7 @@
         <div class="browser-page" id="browserPage">
           <div class="browser-home"><div class="browser-logo">Bing</div><p>仿浏览器窗口 · 输入关键词搜索，或直接打开网址</p><div class="browser-chips"><button type="button" data-browser-chip="今天的天气">今天的天气</button><button type="button" data-browser-chip="附近好吃的">附近好吃的</button><button type="button" data-browser-chip="最近有什么电影">最近有什么电影</button></div></div>
         </div>
-        <iframe id="browserFrame" class="browser-frame" title="浏览器网页" hidden></iframe>
+        <iframe id="browserFrame" class="browser-frame" title="浏览器网页" sandbox="allow-scripts" hidden></iframe>
       </div>
     </section>
 
@@ -940,7 +953,7 @@
 <input type="file" id="narrativeInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 <input type="file" id="rulesInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 
-<script src="/js/app.js?v=20261221c"></script>
+<script src="/js/app.js?v=20261221-todo-managed"></script>
 <script src="/js/advanced.js?v=20261220e"></script>
 <script src="/js/filters.js?v=20261220b"></script>
 <script src="/js/vendor/hls.min.js"></script>

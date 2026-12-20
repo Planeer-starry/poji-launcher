@@ -1,0 +1,47 @@
+{
+  "name": "chat-todo",
+  "version": "1.0.0",
+  "description": "聊天待办：本地优先的群聊摘要与待办提取桌面应用",
+  "private": true,
+  "main": "dist/main/main.js",
+  "author": "Chat Todo",
+  "license": "MIT",
+  "scripts": {
+    "build:main": "node scripts/build-main.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "web": "npm run build && node dist/main/web-main.js",
+    "dev:renderer": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "prepare:resources": "node scripts/prepare-resources.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.2.0": true,
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

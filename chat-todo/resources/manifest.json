@@ -1,0 +1,34 @@
+{
+  "app": "chat-todo",
+  "version": "1.0.0",
+  "astrbot": {
+    "version": "4.30.5",
+    "source": "https://github.com/AstrBotDevs/AstrBot",
+    "tag": "v4.30.5",
+    "commit": "153d3f119fbb090e3967e372856e661e30c23bc0",
+    "desktopReference": "https://github.com/AstrBotDevs/AstrBot-desktop",
+    "desktopTag": "v4.30.5",
+    "desktopCommit": "852f02f558c27af41e9575736439a165f10b4f0a",
+    "runtime": "python-build-standalone 20260211 · CPython 3.12.12 · x86_64-pc-windows-msvc",
+    "launcher": "upstream scripts/backend/templates/launch_backend.py",
+    "runtimeManifest": "astrbot/runtime-manifest.json"
+  },
+  "llamaCpp": {
+    "release": "b13548",
+    "asset": "llama-b13548-bin-win-cpu-x64.zip",
+    "purpose": "bundled llama-server.exe (CPU x64)"
+  },
+  "model": {
+    "repo": "Qwen/Qwen3-4B-GGUF",
+    "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+    "file": "Qwen3-4B-Q4_K_M.gguf",
+    "bytes": 2497280256,
+    "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+    "delivery": "downloaded on first run by the app; not embedded in the installer"
+  },
+  "wecomArchiveSdk": {
+    "release": "v4.0 Windows",
+    "source": "https://wwcdn.weixin.qq.com/node/wwcomm/sdk_win_v4.c01a82f8.zip",
+    "bundled": "wecom-sdk/WeWorkFinanceSdk.dll"
+  }
+}
