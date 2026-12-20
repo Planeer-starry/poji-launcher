@@ -2,6 +2,9 @@
 
 这个目录已经是一个**独立的 Git 仓库**（`main` 分支，首个提交 `feat: initial public release v0.1.0`，标签 `v0.1.0`），并且已经过滤掉 `data/settings.json`、会话、日志、`runtime/` 与个人运行素材。
 
+> **当前状态（2026-12-20）：已发布** — <https://github.com/xiao9982020/poji-launcher>
+> 本地 `origin` 已指向该仓库，`main` 与 `v0.1.0` 已推送。后续更新只需 `git add/commit` 后 `git push origin main --tags`（如认证过期，执行 `gh auth login` 或使用 GitHub 网页/Token）。下面的“首次创建仓库”步骤保留作为迁移/重建参考。
+
 > 为什么不在原工作目录直接 `git init`？
 > 原开发目录包含你的 API Key、私人会话、测试截图、便携 Python（约 340 MB）和运行期素材。为了不把这些带上 GitHub，公开版本被整理到独立的 `poji-launcher/` 目录；原目录可以继续作为本地开发/使用环境。
 
