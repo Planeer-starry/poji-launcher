@@ -53,6 +53,8 @@
     "max_history": 24,
     "memory_mode": "dialogue",
     "custom_rules": "",
+    "armor_break_enabled": true,
+    "armor_break_prompt": "",
     "ai_director": true,
     "idle_chat_enabled": true,
     "idle_chat_seconds": 100,

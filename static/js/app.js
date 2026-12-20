@@ -294,6 +294,10 @@ function bindStaticEvents() {
   $('#narrativeInput').addEventListener('change', importNarrative);
   $('#importRulesButton').addEventListener('click', () => $('#rulesInput').click());
   $('#rulesInput').addEventListener('change', importRules);
+  $('#resetArmorPromptButton')?.addEventListener('click', () => {
+    $('#armorBreakPromptInput').value = state.settings?.armor_core_default || '';
+    toast('已填入内置小码酱内核，点击“保存设置”后生效');
+  });
   $('#saveSettingsButton').addEventListener('click', saveSettings);
   $('#testModelButton').addEventListener('click', testModel);
   $('#resetSettingsButton').addEventListener('click', resetSettings);
@@ -4139,6 +4143,8 @@ function populateSettings() {
   $('#utcOffset').value = time.utc_offset ?? 8;
   $('#memoryMode').value = behavior.memory_mode || 'dialogue';
   $('#customRulesInput').value = behavior.custom_rules || '';
+  $('#armorBreakEnabledInput').checked = behavior.armor_break_enabled !== false;
+  $('#armorBreakPromptInput').value = behavior.armor_break_prompt || s.armor_core_default || '';
   $('#aiDirectorInput').checked = behavior.ai_director !== false;
   $('#strictIntentInput').checked = behavior.strict_intent_mode !== false;
   $('#idleChatInput').checked = behavior.idle_chat_enabled !== false;
@@ -4210,6 +4216,8 @@ async function saveSettings() {
       search_scope: $('#searchScope').value.trim(),
       memory_mode: $('#memoryMode').value,
       custom_rules: $('#customRulesInput').value.trim(),
+      armor_break_enabled: $('#armorBreakEnabledInput').checked,
+      armor_break_prompt: $('#armorBreakPromptInput').value.trim(),
       ai_director: $('#aiDirectorInput').checked,
       strict_intent_mode: $('#strictIntentInput').checked,
       idle_chat_enabled: $('#idleChatInput').checked,

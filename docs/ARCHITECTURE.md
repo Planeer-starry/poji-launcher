@@ -76,6 +76,7 @@ POST /api/chat
 
 ## 3. 数据与扩展点
 
+- **破甲模式**：`behavior.armor_break_enabled`（默认开启）/ `behavior.armor_break_prompt`（留空用内置 `DEFAULT_ARMOR_CORE`）。`build_system_prompt()` 通过 `extra_context` 接收运行期附加说明，最后由 `apply_armor_core()` 把内核追加到系统提示最底部；`/api/chat`、`/api/vision`、`/api/touch`、`/api/proactive`、`/api/tictactoe` 共用该入口。详见 [`ARMOR.md`](../ARMOR.md)。
 - **角色卡** `data/characters/<id>.json`：`expressions`、`expression_labels`、`outfits`、`backgrounds`、`touch`、`layout`、`advanced`。
 - **会话** `data/sessions/<id>.json`、**故事线** `data/stories/<name>.md`：默认不纳入版本库。
 - **滤镜**：`static/js/filters.js` 顶部 `BUILTINS` + `static/css/filters.css`；自定义滤镜通过 JSON/JS/CSS 上传，存于浏览器 `localStorage`（`poji.filter.custom`），规范见 [`FILTERS.md`](../FILTERS.md)。
