@@ -1,0 +1,55 @@
+appId: com.chattodo.desktop
+productName: ChatTodo
+copyright: Copyright © 2026 Chat Todo
+artifactName: ChatTodo-Setup-${version}-x64.${ext}
+compression: maximum
+asar: true
+npmRebuild: true
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+asarUnpack:
+  - node_modules/better-sqlite3/**/*
+extraResources:
+  - from: resources/astrbot
+    to: astrbot
+  - from: resources/llama
+    to: llama
+  - from: resources/wecom-sdk
+    to: wecom-sdk
+  - from: resources/plugins
+    to: plugins
+  - from: resources/icons
+    to: icons
+directories:
+  output: release
+  buildResources: build
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icons/icon.ico
+  executableName: ChatTodo
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 聊天待办
+  uninstallDisplayName: 聊天待办
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  installerLanguages:
+    - zh_CN
+  language: "2052"
+  installerIcon: resources/icons/icon.ico
+  uninstallerIcon: resources/icons/icon.ico
+  installerHeaderIcon: resources/icons/icon.ico
+  artifactName: ChatTodo-Setup-${version}-x64.${ext}
+electronLanguages:
+  - zh-CN
+  - en-US

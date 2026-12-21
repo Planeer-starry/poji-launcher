@@ -1,0 +1,6 @@
+name: chat_todo_ingress
+desc: 聊天待办 QQ 官方群消息只读入站插件（不发送任何消息，不调用 LLM）。
+author: chat-todo
+version: 1.0.0
+support_platforms:
+  - qq_official

@@ -36,6 +36,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 import image_crawler
+from chat_todo_service import ChatTodoService
 
 APP_ROOT = Path(__file__).resolve().parent
 DATA_DIR = APP_ROOT / "data"
@@ -44,6 +45,10 @@ CHAR_DIR = DATA_DIR / "characters"
 SESSION_DIR = DATA_DIR / "sessions"
 STORY_DIR = DATA_DIR / "stories"
 SETTINGS_FILE = DATA_DIR / "settings.json"
+CHAT_TODO_PROJECT = APP_ROOT / "chat-todo"
+if not CHAT_TODO_PROJECT.is_dir():
+    CHAT_TODO_PROJECT = APP_ROOT.parent / "poji-launcher" / "chat-todo"
+CHAT_TODO = ChatTodoService(CHAT_TODO_PROJECT)
 
 for p in (DATA_DIR, CHAR_DIR, SESSION_DIR, STORY_DIR, STATIC_DIR, STATIC_DIR / "assets"):
     p.mkdir(parents=True, exist_ok=True)
@@ -6351,6 +6356,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
         try:
+            if path == "/api/chat-todo/connect":
+                host = self.headers.get("Host")
+                port = self.server.server_port
+                origin = f"http://{host}"
+                if (self.client_address[0] != "127.0.0.1"
+                        or host not in (f"127.0.0.1:{port}", f"localhost:{port}")
+                        or self.headers.get("Origin") != origin
+                        or self.headers.get("X-Poji-Chat-Todo") != "1"):
+                    self.close_connection = True
+                    return self.json(403, {"ok": False, "error": "请从本机 Poji 网页打开聊天待办。"})
+                body = self.read_json()
+                return self.json(200, CHAT_TODO.ensure(origin, port, isinstance(body, dict) and body.get("retry") is True))
             body = self.read_json()
             if path == "/api/ssh/connect":
                 return self.json(200, ssh_connect(body if isinstance(body, dict) else {}))
@@ -7348,6 +7365,9 @@ def main():
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        server.server_close()
+        CHAT_TODO.close()
 
 
 if __name__ == "__main__":

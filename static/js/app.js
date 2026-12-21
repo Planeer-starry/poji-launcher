@@ -41,7 +41,10 @@ const state = {
   testTimer: null,
 };
 
-const PAGE_NAMES = { chat: '对话', character: '角色工作台', advanced: '高级模式', memory: '记忆', map: '地点', gallery: '图库' };
+const PAGE_NAMES = { chat: '对话', character: '角色工作台', advanced: '高级模式', memory: '记忆', map: '地点', gallery: '图库', 'chat-todo': '聊天待办' };
+const CHAT_TODO_ORIGIN = 'http://127.0.0.1:8766';
+let chatTodoTimer;
+let chatTodoConnecting = false;
 const NEARBY_GROUP_LABELS = { landmark: '地标/景点', food: '餐饮', transit: '交通', shopping: '购物', services: '生活服务' };
 const EMOTION_VALUE = { 平静: 50, 开心: 86, 非常开心: 96, 害羞: 72, 倾听: 56, 思考: 58, 疑惑: 54, 担心: 38, 难过: 24, 生气: 18 };
 
@@ -183,6 +186,14 @@ try { window.PojiSsh?.init?.(); } catch (error) { console.warn('ssh init failed'
 }
 
 function bindStaticEvents() {
+  $('#chatTodoRetry').addEventListener('click', connectChatTodo);
+  window.addEventListener('message', (event) => {
+    const frame = $('#chatTodoFrame');
+    if (event.origin !== CHAT_TODO_ORIGIN || event.source !== frame.contentWindow || event.data?.type !== 'chat-todo-ready') return;
+    clearTimeout(chatTodoTimer);
+    frame.hidden = false;
+    $('#chatTodoConnection').hidden = true;
+  });
   $$('.rail-item[data-page]').forEach((button) => {
     button.addEventListener('click', () => switchPage(button.dataset.page));
   });
@@ -1985,8 +1996,8 @@ function ticUserMove(index) {
 }
 
 window.addEventListener('message', (event) => {
-  if (event.origin !== location.origin) return;
-  if (event.data?.type === 'poji-browser-navigate' && event.data.url) {
+  if (event.source !== $('#browserFrame')?.contentWindow || event.origin !== 'null') return;
+  if (event.data?.type === 'poji-browser-navigate' && typeof event.data.url === 'string') {
     browserOpenUrl(event.data.url);
   }
 });
@@ -3073,12 +3084,59 @@ function refreshSessionsSoon() {
 /* -------------------------------------------------------------------------
    Page and character editor
    ------------------------------------------------------------------------- */
+function showChatTodoError(message) {
+  $('#chatTodoStatus').textContent = message;
+  $('#chatTodoActions').hidden = false;
+}
+
+async function connectChatTodo() {
+  if (chatTodoConnecting) return;
+  chatTodoConnecting = true;
+  const frame = $('#chatTodoFrame');
+  $('#chatTodoStatus').textContent = '正在启动或连接聊天待办…';
+  $('#chatTodoActions').hidden = true;
+  clearTimeout(chatTodoTimer);
+  try {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const response = await fetch('/api/chat-todo/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Poji-Chat-Todo': '1' },
+        body: JSON.stringify({ retry: attempt === 0 }),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (response.status === 404) throw new Error('Poji 服务仍是旧版。请重启 Poji 后再打开聊天待办。');
+      const info = await response.json();
+      if (!response.ok) throw new Error(info.error || '无法连接 Poji 的待办接口。');
+      if (info.state === 'ready') {
+        if (info.url !== `${CHAT_TODO_ORIGIN}/poji`) throw new Error('无法确认待办后台地址。');
+        frame.src = info.url;
+        chatTodoTimer = setTimeout(() => showChatTodoError('待办后台已运行，但页面没有完成加载。请重试。'), 6000);
+        return;
+      }
+      if (info.state !== 'starting') throw new Error(info.message || '待办后台暂不可用。');
+      await new Promise((resolve) => setTimeout(resolve, 650));
+    }
+    showChatTodoError('待办后台仍在启动。稍等片刻，再点重新连接。');
+  } catch (error) {
+    showChatTodoError(error.name === 'TimeoutError' ? '连接 Poji 超时，请重试。' : (error.message || '连接待办失败，请重试。'));
+  } finally {
+    chatTodoConnecting = false;
+  }
+}
+
 function switchPage(page) {
   if (!PAGE_NAMES[page]) return;
   state.currentPage = page;
-  $$('.rail-item[data-page]').forEach((b) => b.classList.toggle('is-active', b.dataset.page === page));
+  $$('.rail-item[data-page]').forEach((button) => {
+    const active = button.dataset.page === page;
+    button.classList.toggle('is-active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
   $$('.page').forEach((p) => p.classList.toggle('is-active', p.dataset.pagePanel === page));
+  $('.main-area').classList.toggle('show-chat-todo', page === 'chat-todo');
   $('#pageLabel').textContent = PAGE_NAMES[page];
+  if (page === 'chat-todo' && !$('#chatTodoFrame').hasAttribute('src')) connectChatTodo();
   if (page === 'memory') loadMemory();
   if (page === 'map') {
     if (!state.location) locateUser(false);
