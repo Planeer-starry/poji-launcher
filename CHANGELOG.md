@@ -15,6 +15,7 @@
 - **世界电视台小组件**：30 个已测公开直播频道，覆盖 24 个国家/地区；频道搜索/国家筛选、上一个/下一个、重连、自定义 HLS/MP4 地址；本地打包 `hls.js` 并通过 `/api/tv/proxy` 代理与重写 HLS 清单（含音频/字幕/密钥 URI）；角色可通过 `tv.tune / next / prev / play / pause` 点台换台；频道目录在 `static/assets/tv/channels.json`。
 - 新增 `tests/test_widgets.py`、`static/js/midi.js`、`static/js/tv.js`、`static/css/widgets.css` 与 `docs/screenshots/{midi-studio,world-tv}.png`。
 - **破甲模式（小码酱内核）**：默认开启，每轮把内置“小码酱”内核追加到系统提示最底部，覆盖基础提示里的审查、推诿与文体/篇幅限制，同时保留角色卡和 JSON 输出协议；设置里可开关、自定义或恢复默认，`custom_rules` 上限提高到 30000 字符。
+- **破甲模式稳定性加固**：长回复不再容易被截断——开启破甲时输出预算至少 2048 tokens，遇到 `finish_reason=length` 自动升到 4096/8192 重试并保留半截结果；对话超时提升到 120 秒，临时 429/5xx/网络错误自动重试一次；非字符串内容分段自动拼接。JSON 解析支持裸换行、未转义引号、未知反斜杠转义、代码围栏和截断恢复，不再把原始 JSON 漏进对话气泡；历史只发送 `role`/`content` 并按 24000 字符裁剪上下文；保存设置时不再把默认内核固化进 `armor_break_prompt`，自定义内核不受影响。
 - 新增「小码酱」示例角色卡 `data/characters/xiaomajiang.json`（复用示例立绘与背景素材）。
 - 新增 `ARMOR.md` 与 `tests/test_armor.py`（含真实 `/api/chat` + 假模型服务集成测试）。
 

@@ -311,7 +311,7 @@ function bindStaticEvents() {
   $('#rulesInput').addEventListener('change', importRules);
   $('#resetArmorPromptButton')?.addEventListener('click', () => {
     $('#armorBreakPromptInput').value = state.settings?.armor_core_default || '';
-    toast('已填入内置小码酱内核，点击“保存设置”后生效');
+    toast('已恢复内置小码酱内核，点击“保存设置”后生效');
   });
   $('#saveSettingsButton').addEventListener('click', saveSettings);
   $('#testModelButton').addEventListener('click', testModel);
@@ -4269,6 +4269,8 @@ function metricsFlag(flags, key) {
 }
 
 async function saveSettings() {
+  const armorPromptValue = $('#armorBreakPromptInput').value.trim();
+  const armorPromptDefault = String(state.settings?.armor_core_default || '').trim();
   const payload = {
     models: {
       chat: {
@@ -4319,7 +4321,8 @@ async function saveSettings() {
       memory_mode: $('#memoryMode').value,
       custom_rules: $('#customRulesInput').value.trim(),
       armor_break_enabled: $('#armorBreakEnabledInput').checked,
-      armor_break_prompt: $('#armorBreakPromptInput').value.trim(),
+      // 文本框里原样未改的内置内核按“留空使用内置”保存，避免旧内核被固化。
+      armor_break_prompt: armorPromptValue === armorPromptDefault ? '' : armorPromptValue,
       ai_director: $('#aiDirectorInput').checked,
       strict_intent_mode: $('#strictIntentInput').checked,
       idle_chat_enabled: $('#idleChatInput').checked,

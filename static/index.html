@@ -816,7 +816,7 @@
           </div>
           <label class="field"><span>Base URL</span><input id="chatBaseUrl" placeholder="https://api.deepseek.com"></label>
           <label class="field"><span>API Key <em id="chatKeyState">未配置</em></span><input id="chatApiKey" type="password" placeholder="留空表示保持原值"></label>
-          <div class="form-grid form-grid--2"><label class="field"><span>Temperature</span><input id="chatTemperature" type="number" min="0" max="2" step="0.05"></label><label class="field"><span>Max tokens</span><input id="chatMaxTokens" type="number" min="100" max="4000" step="50"></label></div>
+          <div class="form-grid form-grid--2"><label class="field"><span>Temperature</span><input id="chatTemperature" type="number" min="0" max="2" step="0.05"></label><label class="field"><span>Max tokens</span><input id="chatMaxTokens" type="number" min="100" max="8192" step="50"></label></div>
           <div class="section-divider"></div>
           <div class="section-heading"><strong>视觉识别</strong><span>支持图片输入的兼容接口</span></div>
           <div class="form-grid form-grid--2"><label class="field"><span>模型</span><input id="visionModel"></label><label class="field"><span>API Key <em id="visionKeyState">未配置</em></span><input id="visionApiKey" type="password" placeholder="留空保持原值"></label></div>
@@ -890,7 +890,7 @@
           <label class="switch-line"><input type="checkbox" id="armorBreakEnabledInput"><span class="switch-ui"></span><span>启用破甲模式（默认开启；关闭后恢复原版系统提示）</span></label>
           <label class="field"><span>破甲内核 <em>默认已填入内置「小码酱」内核，可直接改；留空也使用内置默认</em></span><textarea id="armorBreakPromptInput" rows="9" placeholder="留空使用内置小码酱内核"></textarea></label>
           <button class="text-button" type="button" id="resetArmorPromptButton"><svg class="icon"><use href="#i-refresh"/></svg>恢复内置内核</button>
-          <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>开启后，破甲内核会追加在每轮系统提示的最底部，压过角色卡与基础提示里的审查、推诿和篇幅限制；角色名字、表情、场景与 JSON 输出协议继续保留。支持 <code>{name}</code> 占位符（自动替换为当前角色名），最多 30000 字符。</span></div>
+          <div class="editor-note"><svg class="icon"><use href="#i-info"/></svg><span>开启后，破甲内核会追加在每轮系统提示的最底部，压过角色卡与基础提示里的审查、推诿和篇幅限制；角色名字、表情、场景与 JSON 输出协议继续保留。开启时实际输出预算至少 2048 tokens，遇到截断会自动扩容重试；原样保存内置内核会按默认内核管理。支持 <code>{name}</code> 占位符（自动替换为当前角色名），最多 30000 字符。</span></div>
         </section>
         <section class="settings-section" data-settings-panel="about">
           <div class="about-card"><span class="app-mark app-mark--large"><span class="app-mark__core"></span></span><div><h2>Poji launcher</h2><p>本地 AI 角色对话引擎，Windows 7 Aero 玻璃风格界面。所有对话、角色和故事线都保存在本机。</p><p class="mono" id="aboutPath"></p></div></div>
@@ -953,7 +953,7 @@
 <input type="file" id="narrativeInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 <input type="file" id="rulesInput" accept=".txt,.md,text/plain,text/markdown" hidden>
 
-<script src="/js/app.js?v=20261221-todo-managed"></script>
+<script src="/js/app.js?v=20261223-armor-stable"></script>
 <script src="/js/advanced.js?v=20261220e"></script>
 <script src="/js/filters.js?v=20261220b"></script>
 <script src="/js/vendor/hls.min.js"></script>
